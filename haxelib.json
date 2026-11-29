@@ -1,10 +1,10 @@
 {
   "name": "spdx-license-list",
-  "description": "List of SPDX license identifiers.",
+  "description": "References to all the licenses on the SPDX License List.",
   "license": "Public",
   "version": "0.2.0",
   "classPath": "src/",
-  "releasenote": "Renamed expression types.",
+  "releasenote": "Renamed `spdx.Expression` members. If you used custom expression validation logic, you need to adjust your code.",
   "contributors": ["frixuu"],
   "dependencies": {},
   "tags": ["spdx", "license", "macro"]
