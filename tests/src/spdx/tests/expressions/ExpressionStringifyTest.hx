@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Zlib
-package expressions;
+package spdx.tests.expressions;
 
 import spdx.Exception;
 import spdx.Expression.And;

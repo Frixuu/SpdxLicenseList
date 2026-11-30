@@ -2,6 +2,11 @@
 package spdx.tests;
 
 import instrument.coverage.Coverage;
+import spdx.tests.exceptions.NokiaQtExceptionTest;
+import spdx.tests.expressions.ExpressionParseTest;
+import spdx.tests.expressions.ExpressionStringifyTest;
+import spdx.tests.licenses.FakeLicenseTest;
+import spdx.tests.licenses.MitTest;
 import utest.Runner;
 import utest.ui.Report;
 
@@ -14,12 +19,11 @@ final class TestSuiteMain {
             Coverage.endCoverage();
         });
         
-        runner.addCase(new MitTest());
+        runner.addCase(new ExpressionParseTest());
+        runner.addCase(new ExpressionStringifyTest());
         runner.addCase(new FakeLicenseTest());
+        runner.addCase(new MitTest());
         runner.addCase(new NokiaQtExceptionTest());
-        
-        runner.addCase(new expressions.ExpressionParseTest());
-        runner.addCase(new expressions.ExpressionStringifyTest());
         
         Report.create(runner);
         runner.run();

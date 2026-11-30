@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Zlib
-package;
+package spdx.tests.licenses;
 
 import spdx.License;
 import utest.Assert;
