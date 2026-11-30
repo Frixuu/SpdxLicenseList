@@ -2,5 +2,9 @@ dump/
 .idea/
 .vscode/
 .zed/
+
+/tests/.unittest/
 /tests/out/
+/tests/lcov.info
+
 *.zip

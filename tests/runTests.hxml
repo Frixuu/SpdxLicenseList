@@ -1,10 +1,17 @@
 --class-path src
+--class-path ../src
 
 --library utest:git:https://github.com/haxe-utest/utest#a055e05e2e872ae12a32b53d0200612345059c38
---library spdx-license-list
+--library instrument:1.4.0
+
+--define coverage-console-summary-reporter
+--define coverage-lcov-reporter=lcov.info
+--define instrument-quiet
+--define no-deprecation-warnings
 
 --macro nullSafety("spdx", StrictThreaded)
---main TestSuiteMain
+--macro instrument.Instrumentation.coverage(["spdx"], ["../src"], ["spdx._internal"])
+--main spdx.tests.TestSuiteMain
 
 --each
 

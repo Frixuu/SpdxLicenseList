@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Zlib
-package;
+package spdx.tests;
 
+import instrument.coverage.Coverage;
 import utest.Runner;
 import utest.ui.Report;
 
@@ -9,6 +10,9 @@ final class TestSuiteMain {
     private static function main() {
     
         final runner = new Runner();
+        runner.onComplete.add(_ -> {
+            Coverage.endCoverage();
+        });
         
         runner.addCase(new MitTest());
         runner.addCase(new FakeLicenseTest());
