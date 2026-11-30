@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Zlib
 package spdx;
 
-import haxe.ValueException;
 import haxe.ds.ReadOnlyArray;
+import haxe.exceptions.ArgumentException;
 import spdx.Expression.ExceptionExpr;
 import spdx.Expression.LicenseExpr;
 
@@ -63,9 +63,26 @@ final class ExpressionTools {
         }
     }
     
+    private static function nameToToken(name: String): Token {
+        return switch name.toLowerCase() {
+            case "and":
+                Token.OpAnd;
+            case "or":
+                Token.OpOr;
+            case "with":
+                Token.OpWith;
+            case _:
+                Token.Identifier(name);
+        };
+    }
+    
     private static function tokenize(source: String): Array<Token> {
     
         final tokens: Array<Token> = [];
+        if (source == null) {
+            return tokens;
+        }
+        
         var identStart: Null<Int> = null;
         var index = 0;
         
@@ -85,25 +102,16 @@ final class ExpressionTools {
             } else {
                 if (char == " ".code) {
                     final name = source.substring(identStart, index);
-                    tokens.push(switch name.toLowerCase() {
-                        case "and":
-                            Token.OpAnd;
-                        case "or":
-                            Token.OpOr;
-                        case "with":
-                            Token.OpWith;
-                        case _:
-                            Token.Identifier(name);
-                    });
+                    tokens.push(nameToToken(name));
                     identStart = null;
                 } else if (char == "+".code) {
                     final name = source.substring(identStart, index);
-                    tokens.push(Token.Identifier(name));
+                    tokens.push(nameToToken(name));
                     tokens.push(Token.OpPlus);
                     identStart = null;
                 } else if (char == ")".code) {
                     final name = source.substring(identStart, index);
-                    tokens.push(Token.Identifier(name));
+                    tokens.push(nameToToken(name));
                     tokens.push(Token.CloseParen);
                     identStart = null;
                 }
@@ -113,7 +121,8 @@ final class ExpressionTools {
         }
         
         if (identStart != null) {
-            tokens.push(Token.Identifier(source.substring(identStart)));
+            final name = source.substring(identStart);
+            tokens.push(nameToToken(name));
         }
         
         return tokens;
@@ -123,25 +132,43 @@ final class ExpressionTools {
         Parses an expression from a string.
         @param source The source string.
         @return The parsed expression, or `null` if the string is not a valid expression.
+        @throws ArgumentException if source is null.
     **/
     public static function parse(source: String): Null<Expression> {
-        final tokens = tokenize(source);
-        try {
-            return parseImpl(tokens);
-        } catch (e: ValueException) {
-            return null;
+    
+        if (source == null) {
+            throw new ArgumentException("source", "source cannot be null");
         }
+        
+        final tokens = tokenize(source);
+        return switch parseImpl(tokens) {
+            case Ok(expr):
+                expr;
+            case Err(_):
+                null;
+        };
     }
     
     /**
         Parses an expression from a string.
         @param source The source string.
         @return The parsed expression.
-        Throws a `haxe.ValueException` if the string is not a valid expression.
+        @throws ArgumentException if source is null.
+        @throws ValueException if source string is not a valid expression.
     **/
     public static function mustParse(source: String): Expression {
+    
+        if (source == null) {
+            throw new ArgumentException("source", "source cannot be null");
+        }
+        
         final tokens = tokenize(source);
-        return parseImpl(tokens);
+        return switch parseImpl(tokens) {
+            case Ok(expr):
+                expr;
+            case Err(message):
+                throw message;
+        };
     }
     
     private static final PATTERN_IDENTIFIER: EReg = ~/^[a-zA-Z0-9\-\.]{1,}$/;
@@ -254,7 +281,7 @@ final class ExpressionTools {
     }
     
     @SuppressWarnings("checkstyle:CyclomaticComplexity")
-    private static function parseImpl(tokens: ReadOnlyArray<Token>): Expression {
+    private static function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
     
         var index = 0;
         final stack: Array<Expression> = [];
@@ -283,9 +310,12 @@ final class ExpressionTools {
                         }
                     }
                     if (depth != 0) {
-                        throw "unclosed parenthesis";
+                        return Err("unclosed parenthesis");
                     } else {
-                        final expr = parseImpl(tokens.slice(index, indexClose - 1));
+                        final expr = switch parseImpl(tokens.slice(index, indexClose - 1)) {
+                            case Ok(expr): expr;
+                            case Err(message): return Err(message);
+                        };
                         index = indexClose;
                         if (stack.length == 0) {
                             stack.push(expr);
@@ -295,44 +325,46 @@ final class ExpressionTools {
                                 case Simple(license):
                                     final prev = stringifyLicenseExpr(license);
                                     final now = stringify(expr);
-                                    throw 'unexpected parenthesis: first $prev, then ($now)';
+                                    return Err('unexpected parenthesis: first $prev, then ($now)');
                                 case And(left, null):
                                     stack.push(And(left, expr));
                                 case Or(left, null):
                                     stack.push(Or(left, expr));
                                 case _:
-                                    throw 'unexpected parenthesis $expr';
+                                    return Err('unexpected parenthesis $expr');
                             }
                         }
                     }
                     
                 case Token.CloseParen:
-                    throw "unexpected closing parenthesis";
+                    return Err("unexpected closing parenthesis");
                 case Token.OpPlus:
-                    throw "unexpected binop +";
+                    return Err("unexpected binop +");
                 case Token.OpAnd:
                     final lhs = stack.pop();
                     if (lhs != null) {
                         @:nullSafety(Off) stack.push(And(lhs, null));
                     } else {
-                        throw "unexpected AND without left operand";
+                        return Err("unexpected AND without left operand");
                     }
                 case Token.OpOr:
                     final lhs = stack.pop();
                     if (lhs != null) {
                         @:nullSafety(Off) stack.push(Or(lhs, null));
                     } else {
-                        throw "unexpected OR without left operand";
+                        return Err("unexpected OR without left operand");
                     }
                 case Token.OpWith:
                     final lhs = stack.pop();
                     switch lhs {
                         case null:
-                            throw "unexpected WITH without left operand";
+                            return Err("unexpected WITH without left operand");
                         case Simple(license):
                             @:nullSafety(Off) stack.push(With(license, null));
                         case _:
-                            throw 'left operand of WITH was expected to be a license, got $lhs';
+                            return Err(
+                                'left operand of WITH was expected to be a license, got $lhs'
+                            );
                     }
                 case Token.Identifier(name):
                     final orLater = if (index < tokens.length && tokens[index] == Token.OpPlus) {
@@ -347,42 +379,54 @@ final class ExpressionTools {
                         switch last {
                             case Simple(license):
                                 final prev = stringifyLicenseExpr(license);
-                                throw 'two identifiers in a row: first $prev, then "$name"';
+                                return Err('two identifiers in a row: first $prev, then "$name"');
                             case And(left, null):
                                 final expr = parseLicenseExpr(name, orLater);
-                                if (expr == null) throw '"$name" is not a valid license';
+                                if (expr == null) return Err('"$name" is not a valid license');
                                 stack.push(And(left, Simple(expr)));
                             case Or(left, null):
                                 final expr = parseLicenseExpr(name, orLater);
-                                if (expr == null) throw '"$name" is not a valid license';
+                                if (expr == null) return Err('"$name" is not a valid license');
                                 stack.push(Or(left, Simple(expr)));
                             case With(license, null):
                                 if (orLater) {
-                                    throw 'unexpected binop + after exception name "$name"';
+                                    return Err('unexpected binop + after exception name "$name"');
                                 }
                                 final expr = parseExceptionExpr(name);
-                                if (expr == null) throw '$name is not a valid exception';
+                                if (expr == null) {
+                                    return Err('$name is not a valid exception');
+                                }
                                 stack.push(With(license, expr));
                             case _:
-                                throw 'unexpected identifier "$name"';
+                                return Err('unexpected identifier "$name"');
                         }
                     } else {
                         final expr = parseLicenseExpr(name, orLater);
-                        if (expr == null) throw '"$name" is not a valid license';
+                        if (expr == null) {
+                            return Err('"$name" is not a valid license');
+                        }
                         stack.push(Simple(expr));
                     }
             }
         }
         
-        if (stack.length == 1) {
-            return stack[0];
+        return if (stack.length == 1) {
+            Ok(stack[0]);
         } else if (stack.length == 0) {
-            throw "empty expression";
+            Err("empty expression");
         } else {
             final repr = stack.map(e -> Std.string(e)).join(", ");
-            throw 'unexpected end of expression. stack (length ${stack.length}): $repr';
-        }
+            Err('unexpected end of expression. stack (length ${stack.length}): $repr');
+        };
     }
+}
+
+/**
+    The internal result of parsing an expression.
+**/
+private enum ParseResult {
+    Ok(expr: Expression);
+    Err(message: String);
 }
 
 /**
