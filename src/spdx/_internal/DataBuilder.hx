@@ -151,7 +151,11 @@ final class DataBuilder {
                     type: macro : String,
                 }],
                 ret: macro : Null<spdx.License>,
-                expr: macro return spdx.License.__ALL_BY_ID.get(id.toLowerCase()),
+                expr: macro return if (id == null) {
+                    throw new haxe.exceptions.ArgumentException("id", "id cannot be null");
+                } else {
+                    spdx.License.__ALL_BY_ID.get(id.toLowerCase());
+                },
             })
         });
         
@@ -189,7 +193,11 @@ final class DataBuilder {
                     type: macro : String,
                 }],
                 ret: macro : Null<spdx.License>,
-                expr: macro return spdx.License.__ALL_BY_NAME.get(name),
+                expr: macro return if (name == null) {
+                    throw new haxe.exceptions.ArgumentException("name", "name cannot be null");
+                } else {
+                    spdx.License.__ALL_BY_NAME.get(name);
+                },
             })
         });
         

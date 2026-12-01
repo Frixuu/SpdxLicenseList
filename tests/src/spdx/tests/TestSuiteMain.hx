@@ -5,7 +5,7 @@ import instrument.coverage.Coverage;
 import spdx.tests.exceptions.NokiaQtExceptionTest;
 import spdx.tests.expressions.ExpressionParseTest;
 import spdx.tests.expressions.ExpressionStringifyTest;
-import spdx.tests.licenses.FakeLicenseTest;
+import spdx.tests.licenses.LicensesInvalidTest;
 import spdx.tests.licenses.MitTest;
 import utest.Runner;
 import utest.ui.Report;
@@ -21,7 +21,7 @@ final class TestSuiteMain {
         
         runner.addCase(new ExpressionParseTest());
         runner.addCase(new ExpressionStringifyTest());
-        runner.addCase(new FakeLicenseTest());
+        runner.addCase(new LicensesInvalidTest());
         runner.addCase(new MitTest());
         runner.addCase(new NokiaQtExceptionTest());
         
