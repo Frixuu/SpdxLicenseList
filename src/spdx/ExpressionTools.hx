@@ -177,107 +177,112 @@ final class ExpressionTools {
         return PATTERN_IDENTIFIER.match(name);
     }
     
+    private static final PREFIX_DOCUMENT_REF: String = "documentref-";
+    private static final PREFIX_LICENSE_REF: String = "licenseref-";
+    private static final PREFIX_ADDITION_REF: String = "additionref-";
+    
     private static function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
-        if (name.contains("LicenseRef-")) {
-        
-            if (plus) {
-                return null;
-            }
-            
-            final parts = name.split(":");
-            if (parts.length > 2) {
-                return null;
-            }
-            
-            var document: Null<String> = null;
-            if (parts.length == 2) {
-                document = parts[0];
-                if (!document.startsWith("DocumentRef-")) {
-                    return null;
-                }
-                document = document.substring("DocumentRef-".length);
-                if (document.length == 0) {
-                    return null;
-                }
-                if (!isValidIdentifier(document)) {
-                    return null;
-                }
-            }
-            
-            var license = if (parts.length == 2) {
-                parts[1];
-            } else {
-                parts[0];
-            };
-            if (!license.startsWith("LicenseRef-")) {
-                return null;
-            }
-            license = license.substring("LicenseRef-".length);
-            if (license.length == 0) {
-                return null;
-            }
-            if (!isValidIdentifier(license)) {
-                return null;
-            }
-            
-            return Custom(document, license);
-        } else {
+    
+        if (!name.toLowerCase().contains(PREFIX_LICENSE_REF)) {
             final license = License.getById(name);
-            if (license == null) {
+            return if (license != null) {
+                Listed(license, plus);
+            } else {
+                null;
+            };
+        }
+        
+        if (plus) {
+            return null;
+        }
+        
+        final parts = name.split(":");
+        if (parts.length > 2) {
+            return null;
+        }
+        
+        var document: Null<String> = null;
+        if (parts.length == 2) {
+            document = parts[0];
+            if (!document.toLowerCase().startsWith(PREFIX_DOCUMENT_REF)) {
                 return null;
             }
-            return Listed(license, plus);
+            document = document.substring(PREFIX_DOCUMENT_REF.length);
+            if (document.length == 0) {
+                return null;
+            }
+            if (!isValidIdentifier(document)) {
+                return null;
+            }
         }
+        
+        var license = if (parts.length == 2) {
+            parts[1];
+        } else {
+            parts[0];
+        };
+        if (!license.toLowerCase().startsWith(PREFIX_LICENSE_REF)) {
+            return null;
+        }
+        license = license.substring(PREFIX_LICENSE_REF.length);
+        if (license.length == 0) {
+            return null;
+        }
+        if (!isValidIdentifier(license)) {
+            return null;
+        }
+        
+        return Custom(document, license);
     }
     
     private static function parseExceptionExpr(name: String): Null<ExceptionExpr> {
-        if (name.contains("AdditionRef-")) {
-        
-            final parts = name.split(":");
-            if (parts.length > 2) {
-                return null;
-            }
-            
-            var document: Null<String> = null;
-            if (parts.length == 2) {
-                document = parts[0];
-                if (!document.startsWith("DocumentRef-")) {
-                    return null;
-                }
-                document = document.substring("DocumentRef-".length);
-                if (document.length == 0) {
-                    return null;
-                }
-                if (!isValidIdentifier(document)) {
-                    return null;
-                }
-            }
-            
-            var exception = if (parts.length == 2) {
-                parts[1];
-            } else {
-                parts[0];
-            };
-            if (!exception.startsWith("AdditionRef-")) {
-                return null;
-            }
-            exception = exception.substring("AdditionRef-".length);
-            if (exception.length == 0) {
-                return null;
-            }
-            if (!isValidIdentifier(exception)) {
-                return null;
-            }
-            
-            return Custom(document, exception);
-        } else {
+    
+        if (!name.toLowerCase().contains(PREFIX_ADDITION_REF)) {
             final exception = Exception.getById(name);
-            if (exception == null) {
+            return if (exception != null) {
+                Listed(exception);
+            } else {
+                null;
+            };
+        }
+        
+        final parts = name.split(":");
+        if (parts.length > 2) {
+            return null;
+        }
+        
+        var document: Null<String> = null;
+        if (parts.length == 2) {
+            document = parts[0];
+            if (!document.toLowerCase().startsWith(PREFIX_DOCUMENT_REF)) {
                 return null;
             }
-            
-            return Listed(exception);
+            document = document.substring(PREFIX_DOCUMENT_REF.length);
+            if (document.length == 0) {
+                return null;
+            }
+            if (!isValidIdentifier(document)) {
+                return null;
+            }
         }
+        
+        var exception = if (parts.length == 2) {
+            parts[1];
+        } else {
+            parts[0];
+        };
+        if (!exception.toLowerCase().startsWith(PREFIX_ADDITION_REF)) {
+            return null;
+        }
+        exception = exception.substring(PREFIX_ADDITION_REF.length);
+        if (exception.length == 0) {
+            return null;
+        }
+        if (!isValidIdentifier(exception)) {
+            return null;
+        }
+        
+        return Custom(document, exception);
     }
     
     @SuppressWarnings("checkstyle:CyclomaticComplexity")
