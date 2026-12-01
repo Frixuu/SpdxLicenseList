@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Zlib
 package spdx.tests.expressions;
 
+import haxe.exceptions.ArgumentException;
 import spdx.Exception;
 import spdx.Expression.And;
 import spdx.Expression.Or;
 import spdx.Expression.Simple;
 import spdx.Expression.With;
 import spdx.License;
+import spdx.expression.InvalidExpressionException;
 import utest.Assert;
 import utest.Test;
 
@@ -87,8 +89,21 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse("MIT OR BAR"));
         Assert.isNull(ExpressionTools.parse("MIT WITH BAR"));
         Assert.isNull(ExpressionTools.parse("MIT WITH DocumentRef-👻:AdditionRef-yo"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH DocumentRef-foo:AdditionRef-bar:baz"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH DocumentRef-foo:xAdditionRef-bar"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-foo:DocumentRef-bar"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-"));
         Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-привет"));
         Assert.isNull(ExpressionTools.parse("MIT WITH WITH "));
         Assert.isNull(ExpressionTools.parse("GPL-2.0-or-later WITH DocumentRef-custom"));
+    }
+    
+    public function test__Passing_null_as_an_argument_throws_an_exception() {
+        Assert.exception(() -> ExpressionTools.parse(null), ArgumentException);
+        Assert.exception(() -> ExpressionTools.mustParse(null), ArgumentException);
+    }
+    
+    public function test__mustParse_throws_on_parse_fail() {
+        Assert.exception(() -> ExpressionTools.mustParse("no"), InvalidExpressionException);
     }
 }

@@ -5,6 +5,7 @@ import haxe.ds.ReadOnlyArray;
 import haxe.exceptions.ArgumentException;
 import spdx.Expression.ExceptionExpr;
 import spdx.Expression.LicenseExpr;
+import spdx.expression.InvalidExpressionException;
 
 using StringTools;
 
@@ -79,10 +80,6 @@ final class ExpressionTools {
     private static function tokenize(source: String): Array<Token> {
     
         final tokens: Array<Token> = [];
-        if (source == null) {
-            return tokens;
-        }
-        
         var identStart: Null<Int> = null;
         var index = 0;
         
@@ -154,7 +151,7 @@ final class ExpressionTools {
         @param source The source string.
         @return The parsed expression.
         @throws ArgumentException if source is null.
-        @throws ValueException if source string is not a valid expression.
+        @throws InvalidExpressionException if source string is not a valid expression.
     **/
     public static function mustParse(source: String): Expression {
     
@@ -167,7 +164,7 @@ final class ExpressionTools {
             case Ok(expr):
                 expr;
             case Err(message):
-                throw message;
+                throw new InvalidExpressionException(message);
         };
     }
     

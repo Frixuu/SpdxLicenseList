@@ -28,7 +28,7 @@ class LicensesInvalidTest extends Test {
     }
     
     public function test__Lookup_of_null_throws_an_exception() {
-        Assert.raises(() -> License.getById(null), ArgumentException);
-        Assert.raises(() -> License.getByName(null), ArgumentException);
+        Assert.exception(() -> License.getById(null), ArgumentException);
+        Assert.exception(() -> License.getByName(null), ArgumentException);
     }
 }
