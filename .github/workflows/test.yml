@@ -6,7 +6,7 @@ on:
 
 jobs:
   build:
-    name: "Run tests (Haxe ${{ matrix.haxe-version }})"
+    name: Run tests (Haxe ${{ matrix.haxe-version }})
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -38,3 +38,34 @@ jobs:
         working-directory: tests
       - name: Run test suite
         run: haxe --cwd tests runTests.hxml
+      - name: Name coverage stats
+        shell: bash
+        run: mv tests/lcov.info tests/lcov-hashlink-${{ matrix.haxe-version }}.info
+      - name: Save coverage stats as an artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-hashlink-${{ matrix.haxe-version }}
+          path: tests/lcov*.info
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    name: Process code coverage results
+    runs-on: ubuntu-slim
+    needs:
+      - build
+    steps:
+      - name: Checkout (for additional metadata)
+        uses: actions/checkout@v7
+      - name: Download coverage stats from the artifacts
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+      - name: Upload code coverage report to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: "${{ secrets.CODECOV_TOKEN }}"
+          disable_search: false
+          files: lcov*.info
+          fail_ci_if_error: true
