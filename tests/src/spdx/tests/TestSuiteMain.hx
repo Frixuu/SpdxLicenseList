@@ -2,6 +2,7 @@
 package spdx.tests;
 
 import instrument.coverage.Coverage;
+import spdx.tests.exceptions.ExceptionsInvalidTest;
 import spdx.tests.exceptions.NokiaQtExceptionTest;
 import spdx.tests.expressions.ExpressionParseTest;
 import spdx.tests.expressions.ExpressionStringifyTest;
@@ -19,6 +20,7 @@ final class TestSuiteMain {
             Coverage.endCoverage();
         });
         
+        runner.addCase(new ExceptionsInvalidTest());
         runner.addCase(new ExpressionParseTest());
         runner.addCase(new ExpressionStringifyTest());
         runner.addCase(new LicensesInvalidTest());
