@@ -5,6 +5,6 @@ dump/
 
 /tests/.unittest/
 /tests/out/
-/tests/lcov.info
+/tests/lcov*.info
 
 *.zip
