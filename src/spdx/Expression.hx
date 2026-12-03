@@ -19,14 +19,17 @@ enum LicenseExpr {
         @param licenseRef A reference to a license.
     **/
     Custom(documentRef: Null<String>, licenseRef: String);
-    // ------------------------
-    // No license is present.
-    // None; // part of proposed spec v3.1
-    // ------------------------
-    // The data creator either could not determine the license
-    // or they intentionally did not provide it.
-    // NoAssertion; // part of proposed spec v3.1
-    // ------------------------
+    
+    /**
+        No license is present.
+    **/
+    None;
+    
+    /**
+        The data creator either could not determine the license
+        or they intentionally did not provide it.
+    **/
+    NoAssertion;
 }
 
 /**

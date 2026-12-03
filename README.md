@@ -36,6 +36,7 @@ function matches(expr: Null<Expression>): Bool {
             switch (licenseExpr) {
                 case Listed(license, orAnyLater): license.isFsfLibre;
                 case Custom(documentRef, licenseRef): false;
+                case None, NoAssertion: false;
             };
         case Or(left, right):
             matches(left) || matches(right);

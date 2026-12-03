@@ -162,10 +162,7 @@
       "type": "VariableInitialisation"
     },
     {
-      "type": "CommentedOutCode",
-      "props": {
-        "severity": "IGNORE"
-      }
+      "type": "CommentedOutCode"
     },
     {
       "type": "DocCommentStyle",

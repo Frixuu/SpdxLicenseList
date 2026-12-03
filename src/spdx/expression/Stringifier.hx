@@ -6,18 +6,18 @@ import spdx.Expression.LicenseExpr;
 
 function stringifyLicenseExpr(expr: LicenseExpr): String {
     return switch expr {
-        case Listed(license, orAnyLater):
-            if (orAnyLater) {
-                '${license.id}+';
-            } else {
-                license.id;
-            };
+        case Listed(license, false):
+            license.id;
+        case Listed(license, true):
+            '${license.id}+';
+        case Custom(null, license):
+            'LicenseRef-$license';
         case Custom(document, license):
-            if (document != null) {
-                'DocumentRef-$document:LicenseRef-$license';
-            } else {
-                'LicenseRef-$license';
-            };
+            'DocumentRef-$document:LicenseRef-$license';
+        case None:
+            "NONE";
+        case NoAssertion:
+            "NOASSERTION";
     };
 }
 
@@ -25,12 +25,10 @@ private function stringifyExceptionExpr(expr: ExceptionExpr): String {
     return switch expr {
         case Listed(exception):
             exception.id;
+        case Custom(null, addition):
+            'AdditionRef-$addition';
         case Custom(document, addition):
-            if (document != null) {
-                'DocumentRef-$document:AdditionRef-$addition';
-            } else {
-                'AdditionRef-$addition';
-            };
+            'DocumentRef-$document:AdditionRef-$addition';
     };
 }
 

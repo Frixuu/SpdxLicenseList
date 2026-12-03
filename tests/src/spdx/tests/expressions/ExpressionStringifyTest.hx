@@ -16,6 +16,8 @@ class ExpressionStringifyTest extends Test {
 
     public function test__Simple_expressions_are_correctly_stringified() {
         Assert.same("MIT", Simple(Listed(License.MIT, false)).stringify());
+        Assert.same("NONE", Simple(None).stringify());
+        Assert.same("NOASSERTION", Simple(NoAssertion).stringify());
         Assert.same("CDDL-1.0+", Simple(Listed(License.CDDL_1_0, true)).stringify());
         Assert.same("LicenseRef-23", Simple(Custom(null, "23")).stringify());
         Assert.same(
