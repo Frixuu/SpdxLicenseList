@@ -2,9 +2,9 @@
   "name": "spdx-license-list",
   "description": "References to all the licenses on the SPDX License List.",
   "license": "Public",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "classPath": "src/",
-  "releasenote": "Renamed `spdx.Expression` members. If you used custom expression validation logic, you need to adjust your code.",
+  "releasenote": "Implemented special identifiers `NONE` and `NOASSERTION`.",
   "contributors": ["frixuu"],
   "dependencies": {},
   "tags": ["spdx", "license", "macro"]
