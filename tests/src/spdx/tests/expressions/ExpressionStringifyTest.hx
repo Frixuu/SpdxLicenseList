@@ -119,5 +119,15 @@ class ExpressionStringifyTest extends Test {
                 )
             ).stringify()
         );
+        Assert.same(
+            "(LGPL-2.1-or-later OR BSD-3-Clause) AND MIT",
+            And(
+                Or(
+                    Simple(Listed(License.LGPL_2_1_OR_LATER, false)),
+                    Simple(Listed(License.BSD_3_CLAUSE, false))
+                ),
+                Simple(Listed(License.MIT, false))
+            ).stringify()
+        );
     }
 }
