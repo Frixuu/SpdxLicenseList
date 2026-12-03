@@ -4,6 +4,7 @@ package spdx.tests.expressions;
 import haxe.exceptions.ArgumentException;
 import spdx.Exception;
 import spdx.Expression.And;
+import spdx.Expression.LicenseExpr;
 import spdx.Expression.Or;
 import spdx.Expression.Simple;
 import spdx.Expression.With;
@@ -19,6 +20,7 @@ class ExpressionParseTest extends Test {
     public function test__Simple_expressions_are_correctly_parsed() {
         Assert.same(Simple(Listed(License.MIT, false)), ExpressionTools.mustParse("MIT"));
         Assert.same(Simple(Listed(License.MIT, false)), ExpressionTools.parse("MIT"));
+        Assert.same(Simple(Listed(License.ADSL, false)), ExpressionTools.parse("ADSL"));
         Assert.same(Simple(Listed(License.CDDL_1_0, true)), ExpressionTools.parse("CDDL-1.0+"));
         Assert.same(Simple(Custom(null, "23")), ExpressionTools.parse("LicenseRef-23"));
         Assert.same(
@@ -38,6 +40,20 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse("DocumentRef-ąęóść:LicenseRef-foo"));
         Assert.isNull(ExpressionTools.parse("DocumentRef-foo:LicenseRef-bar:MyRef-baz"));
         Assert.isNull(ExpressionTools.parse("LicenseRef-😎"));
+    }
+    
+    public function test__Nested_parentheses_are_correctly_parsed() {
+    
+        final MIT = LicenseExpr.Listed(License.MIT, false);
+        
+        Assert.same(Simple(MIT), ExpressionTools.parse("(MIT)"));
+        Assert.same(Simple(MIT), ExpressionTools.parse("((MIT))"));
+        Assert.same(Simple(MIT), ExpressionTools.parse("(((MIT)))"));
+        Assert.same(Simple(MIT), ExpressionTools.parse("((((MIT))))"));
+        Assert.same(Simple(MIT), ExpressionTools.parse("(((((MIT)))))"));
+        
+        Assert.same(And(Simple(MIT), Simple(MIT)), ExpressionTools.parse("((MIT)) AND ((MIT))"));
+        Assert.same(And(Simple(MIT), Simple(MIT)), ExpressionTools.parse("(((MIT)) AND ((MIT)))"));
     }
     
     public function test__Compound_expressions_are_correctly_parsed() {
@@ -73,6 +89,8 @@ class ExpressionParseTest extends Test {
     }
     
     public function test__Invalid_compound_expressions_are_rejected() {
+        Assert.isNull(ExpressionTools.parse(""));
+        Assert.isNull(ExpressionTools.parse(" "));
         Assert.isNull(ExpressionTools.parse("(("));
         Assert.isNull(ExpressionTools.parse(")"));
         Assert.isNull(ExpressionTools.parse("()"));
@@ -84,9 +102,19 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse(" OR "));
         Assert.isNull(ExpressionTools.parse(" WITH "));
         Assert.isNull(ExpressionTools.parse("(MIT)(MIT)"));
+        Assert.isNull(ExpressionTools.parse("NONE+"));
+        Assert.isNull(ExpressionTools.parse("NOASSERTION+"));
+        Assert.isNull(ExpressionTools.parse("MIT MIT"));
+        Assert.isNull(ExpressionTools.parse("MIT AND"));
         Assert.isNull(ExpressionTools.parse("MIT AND+"));
         Assert.isNull(ExpressionTools.parse("MIT AND BAR"));
+        Assert.isNull(ExpressionTools.parse("MIT AND MIT MIT"));
+        Assert.isNull(ExpressionTools.parse("MIT AND MIT (MIT)"));
+        Assert.isNull(ExpressionTools.parse("MIT OR"));
+        Assert.isNull(ExpressionTools.parse("MIT OR+"));
         Assert.isNull(ExpressionTools.parse("MIT OR BAR"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH+"));
         Assert.isNull(ExpressionTools.parse("MIT WITH BAR"));
         Assert.isNull(ExpressionTools.parse("MIT WITH DocumentRef-👻:AdditionRef-yo"));
         Assert.isNull(ExpressionTools.parse("MIT WITH DocumentRef-foo:AdditionRef-bar:baz"));
@@ -94,7 +122,9 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-foo:DocumentRef-bar"));
         Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-"));
         Assert.isNull(ExpressionTools.parse("MIT WITH AdditionRef-привет"));
+        Assert.isNull(ExpressionTools.parse("MIT WITH (AdditionRef-foo)"));
         Assert.isNull(ExpressionTools.parse("MIT WITH WITH "));
+        Assert.isNull(ExpressionTools.parse("MIT WITH Swift-exception+"));
         Assert.isNull(ExpressionTools.parse("GPL-2.0-or-later WITH DocumentRef-custom"));
     }
     

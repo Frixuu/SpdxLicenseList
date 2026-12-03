@@ -257,7 +257,12 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
     }
     
     return if (stack.length == 1) {
-        Ok(stack[0]);
+        switch stack[0] {
+            case With(_, null), And(_, null), Or(_, null):
+                Err("unexpected end of expression");
+            case expr:
+                Ok(expr);
+        };
     } else if (stack.length == 0) {
         Err("empty expression");
     } else {
