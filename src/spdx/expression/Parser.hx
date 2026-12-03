@@ -164,8 +164,7 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                     if (stack.length == 0) {
                         stack.push(expr);
                     } else {
-                        final last = stack.pop();
-                        switch last {
+                        switch stack.pop() {
                             case Simple(license):
                                 final prev = stringifyLicenseExpr(license);
                                 final now = stringifyExpr(expr);
@@ -185,40 +184,36 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
             case Token.OpPlus:
                 return Err("unexpected binop +");
             case Token.OpAnd:
-                final lhs = stack.pop();
-                if (lhs != null) {
-                    @:nullSafety(Off) stack.push(And(lhs, null));
-                } else {
-                    return Err("unexpected AND without left operand");
+                switch stack.pop() {
+                    case null:
+                        return Err("unexpected AND without left operand");
+                    case other:
+                        @:nullSafety(Off) stack.push(And(other, null));
                 }
             case Token.OpOr:
-                final lhs = stack.pop();
-                if (lhs != null) {
-                    @:nullSafety(Off) stack.push(Or(lhs, null));
-                } else {
-                    return Err("unexpected OR without left operand");
+                switch stack.pop() {
+                    case null:
+                        return Err("unexpected OR without left operand");
+                    case other:
+                        @:nullSafety(Off) stack.push(Or(other, null));
                 }
             case Token.OpWith:
-                final lhs = stack.pop();
-                switch lhs {
+                switch stack.pop() {
                     case null:
                         return Err("unexpected WITH without left operand");
                     case Simple(license):
                         @:nullSafety(Off) stack.push(With(license, null));
-                    case _:
-                        return Err('left operand of WITH was expected to be a license, got $lhs');
+                    case other:
+                        return Err('left operand of WITH was expected to be a license, got $other');
                 }
             case Token.Identifier(name):
-                final orLater = if (index < tokens.length && tokens[index] == Token.OpPlus) {
+                final orLater = index < tokens.length && tokens[index] == Token.OpPlus;
+                if (orLater) {
                     index += 1;
-                    true;
-                } else {
-                    false;
-                };
+                }
                 
                 if (stack.length >= 1) {
-                    final last = stack.pop();
-                    switch last {
+                    switch stack.pop() {
                         case Simple(license):
                             final prev = stringifyLicenseExpr(license);
                             return Err('two identifiers in a row: first $prev, then "$name"');
