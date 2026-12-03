@@ -7,6 +7,7 @@ import spdx.tests.exceptions.NokiaQtExceptionTest;
 import spdx.tests.expressions.ExpressionParseTest;
 import spdx.tests.expressions.ExpressionStringifyTest;
 import spdx.tests.expressions.ExpressionsAndTest;
+import spdx.tests.expressions.TokenizerTest;
 import spdx.tests.licenses.LicensesInvalidTest;
 import spdx.tests.licenses.MitTest;
 import utest.Runner;
@@ -28,6 +29,7 @@ final class TestSuiteMain {
         runner.addCase(new LicensesInvalidTest());
         runner.addCase(new MitTest());
         runner.addCase(new NokiaQtExceptionTest());
+        runner.addCase(new TokenizerTest());
         
         Report.create(runner);
         runner.run();

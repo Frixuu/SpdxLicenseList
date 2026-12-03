@@ -24,30 +24,41 @@ function tokenizeExpr(source: String): Array<Token> {
     
         final char = source.charCodeAt(index);
         if (identStart == null) {
-            if (char == " ".code) {
-                // ignore whitespace
-            } else if (char == "(".code) {
-                tokens.push(Token.OpenParen);
-            } else if (char == ")".code) {
-                tokens.push(Token.CloseParen);
-            } else {
-                identStart = index;
+            switch char {
+                case " ".code:
+                    // ignore whitespace
+                case "(".code:
+                    tokens.push(Token.OpenParen);
+                case ")".code:
+                    tokens.push(Token.CloseParen);
+                case "+".code:
+                    tokens.push(Token.OpPlus);
+                case _:
+                    identStart = index;
             }
         } else {
-            if (char == " ".code) {
-                final name = source.substring(identStart, index);
-                tokens.push(nameToToken(name));
-                identStart = null;
-            } else if (char == "+".code) {
-                final name = source.substring(identStart, index);
-                tokens.push(nameToToken(name));
-                tokens.push(Token.OpPlus);
-                identStart = null;
-            } else if (char == ")".code) {
-                final name = source.substring(identStart, index);
-                tokens.push(nameToToken(name));
-                tokens.push(Token.CloseParen);
-                identStart = null;
+            switch char {
+                case " ".code:
+                    final name = source.substring(identStart, index);
+                    tokens.push(nameToToken(name));
+                    identStart = null;
+                case "(".code:
+                    final name = source.substring(identStart, index);
+                    tokens.push(nameToToken(name));
+                    tokens.push(Token.OpenParen);
+                    identStart = null;
+                case ")".code:
+                    final name = source.substring(identStart, index);
+                    tokens.push(nameToToken(name));
+                    tokens.push(Token.CloseParen);
+                    identStart = null;
+                case "+".code:
+                    final name = source.substring(identStart, index);
+                    tokens.push(nameToToken(name));
+                    tokens.push(Token.OpPlus);
+                    identStart = null;
+                case _:
+                    // continue reading identifier
             }
         }
         
