@@ -6,6 +6,7 @@ import spdx.tests.exceptions.ExceptionsInvalidTest;
 import spdx.tests.exceptions.NokiaQtExceptionTest;
 import spdx.tests.expressions.ExpressionParseTest;
 import spdx.tests.expressions.ExpressionStringifyTest;
+import spdx.tests.expressions.ExpressionsAndTest;
 import spdx.tests.licenses.LicensesInvalidTest;
 import spdx.tests.licenses.MitTest;
 import utest.Runner;
@@ -23,6 +24,7 @@ final class TestSuiteMain {
         runner.addCase(new ExceptionsInvalidTest());
         runner.addCase(new ExpressionParseTest());
         runner.addCase(new ExpressionStringifyTest());
+        runner.addCase(new ExpressionsAndTest());
         runner.addCase(new LicensesInvalidTest());
         runner.addCase(new MitTest());
         runner.addCase(new NokiaQtExceptionTest());

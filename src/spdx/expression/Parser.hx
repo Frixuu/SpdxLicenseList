@@ -19,10 +19,30 @@ private function isValidIdentifier(name: String): Bool {
 private final PREFIX_DOCUMENT_REF: String = "documentref-";
 private final PREFIX_LICENSE_REF: String = "licenseref-";
 private final PREFIX_ADDITION_REF: String = "additionref-";
+private final NONE: String = "none";
+private final NOASSERTION: String = "noassertion";
 
 private function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
 
-    if (!name.toLowerCase().contains(PREFIX_LICENSE_REF)) {
+    if (name.length == NONE.length && name.toLowerCase() == NONE) {
+        return if (plus) {
+            null; // Invalid in this context
+        } else {
+            None;
+        };
+    }
+    
+    if (name.length == NOASSERTION.length && name.toLowerCase() == NOASSERTION) {
+        return if (plus) {
+            null; // Invalid in this context
+        } else {
+            NoAssertion;
+        };
+    }
+    
+    // No short license ID will have the "LicenseRef-" prefix
+    if ((name.length <= PREFIX_LICENSE_REF.length)
+        || (!name.toLowerCase().contains(PREFIX_LICENSE_REF))) {
         final license = License.getById(name);
         return if (license != null) {
             Listed(license, plus);
@@ -31,6 +51,7 @@ private function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
         };
     }
     
+    // Plus operator is not allowed for custom license references
     if (plus) {
         return null;
     }
@@ -47,9 +68,6 @@ private function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
             return null;
         }
         document = document.substring(PREFIX_DOCUMENT_REF.length);
-        if (document.length == 0) {
-            return null;
-        }
         if (!isValidIdentifier(document)) {
             return null;
         }
@@ -64,9 +82,6 @@ private function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
         return null;
     }
     license = license.substring(PREFIX_LICENSE_REF.length);
-    if (license.length == 0) {
-        return null;
-    }
     if (!isValidIdentifier(license)) {
         return null;
     }
@@ -97,9 +112,6 @@ private function parseExceptionExpr(name: String): Null<ExceptionExpr> {
             return null;
         }
         document = document.substring(PREFIX_DOCUMENT_REF.length);
-        if (document.length == 0) {
-            return null;
-        }
         if (!isValidIdentifier(document)) {
             return null;
         }
@@ -114,9 +126,6 @@ private function parseExceptionExpr(name: String): Null<ExceptionExpr> {
         return null;
     }
     exception = exception.substring(PREFIX_ADDITION_REF.length);
-    if (exception.length == 0) {
-        return null;
-    }
     if (!isValidIdentifier(exception)) {
         return null;
     }
