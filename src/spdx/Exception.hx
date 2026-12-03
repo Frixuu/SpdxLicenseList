@@ -33,4 +33,8 @@ final class Exception {
         this.id = id;
         this.isDeprecated = isDeprecated;
     }
+    
+    public function toString(): String {
+        return this.name;
+    }
 }

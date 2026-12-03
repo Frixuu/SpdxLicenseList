@@ -56,4 +56,8 @@ final class License {
         this.isOsiApproved = isOsiApproved;
         this.isFsfLibre = isFsfLibre;
     }
+    
+    public function toString(): String {
+        return this.name;
+    }
 }
