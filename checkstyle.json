@@ -522,6 +522,7 @@
   "exclude": {
     "CodeSimilarity": ["tests", "src/spdx/_internal"],
     "FieldDocComment": ["tests"],
+    "LocalVariableName": ["tests"],
     "MethodName": ["tests"],
     "TypeDocComment": ["tests", "src/spdx/_internal"],
     "Return": ["tests"],
