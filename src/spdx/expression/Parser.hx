@@ -256,18 +256,20 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
         }
     }
     
-    return if (stack.length == 1) {
-        switch stack[0] {
-            case With(_, null), And(_, null), Or(_, null):
-                Err("unexpected end of expression");
-            case expr:
-                Ok(expr);
-        };
-    } else if (stack.length == 0) {
-        Err("empty expression");
-    } else {
-        final repr = stack.map(e -> Std.string(e)).join(", ");
-        Err('unexpected end of expression. stack (length ${stack.length}): $repr');
+    return switch stack.length {
+        case 0:
+            Err("empty expression");
+        case 1:
+            switch stack[0] {
+                case With(_, null), And(_, null), Or(_, null):
+                    Err("unexpected end of expression, missing right operand");
+                case expr:
+                    Ok(expr);
+            };
+        case _:
+            // Should be unreachable, but provide an error message just in case
+            final repr = stack.map(e -> Std.string(e)).join(", ");
+            Err('unexpected illegal expression. stack (length ${stack.length}): $repr');
     };
 }
 
