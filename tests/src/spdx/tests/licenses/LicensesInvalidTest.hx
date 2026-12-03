@@ -27,6 +27,7 @@ class LicensesInvalidTest extends Test {
         Assert.isNull(License.getByName("NOASSERTION"));
     }
     
+    @:nullSafety(Off)
     public function test__Lookup_of_null_throws_an_exception() {
         Assert.exception(() -> License.getById(null), ArgumentException);
         Assert.exception(() -> License.getByName(null), ArgumentException);

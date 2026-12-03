@@ -128,6 +128,7 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse("GPL-2.0-or-later WITH DocumentRef-custom"));
     }
     
+    @:nullSafety(Off)
     public function test__Passing_null_as_an_argument_throws_an_exception() {
         Assert.exception(() -> ExpressionTools.parse(null), ArgumentException);
         Assert.exception(() -> ExpressionTools.mustParse(null), ArgumentException);

@@ -18,25 +18,12 @@ function tokenizeExpr(source: String): Array<Token> {
 
     final tokens: Array<Token> = [];
     var identStart: Null<Int> = null;
-    var index = 0;
+    var index: Int = 0;
     
     while (index < source.length) {
     
         final char = source.charCodeAt(index);
-        if (identStart == null) {
-            switch char {
-                case " ".code:
-                    // ignore whitespace
-                case "(".code:
-                    tokens.push(Token.OpenParen);
-                case ")".code:
-                    tokens.push(Token.CloseParen);
-                case "+".code:
-                    tokens.push(Token.OpPlus);
-                case _:
-                    identStart = index;
-            }
-        } else {
+        if (identStart != null) @:nullSafety(Off) {
             switch char {
                 case " ".code:
                     final name = source.substring(identStart, index);
@@ -59,6 +46,19 @@ function tokenizeExpr(source: String): Array<Token> {
                     identStart = null;
                 case _:
                     // continue reading identifier
+            }
+        } else {
+            switch char {
+                case " ".code:
+                    // ignore whitespace
+                case "(".code:
+                    tokens.push(Token.OpenParen);
+                case ")".code:
+                    tokens.push(Token.CloseParen);
+                case "+".code:
+                    tokens.push(Token.OpPlus);
+                case _:
+                    identStart = index;
             }
         }
         

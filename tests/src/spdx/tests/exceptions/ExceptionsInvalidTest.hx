@@ -27,6 +27,7 @@ class ExceptionsInvalidTest extends Test {
         Assert.isNull(Exception.getByName("NOASSERTION"));
     }
     
+    @:nullSafety(Off)
     public function test__Lookup_of_null_throws_an_exception() {
         Assert.exception(() -> Exception.getById(null), ArgumentException);
         Assert.exception(() -> Exception.getByName(null), ArgumentException);
