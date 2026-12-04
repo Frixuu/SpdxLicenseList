@@ -8,12 +8,14 @@ Current list version: 3.29.0 (2026-09-16).
 
 ## Usage
 
+To get basic information about a single license:
+
 ```haxe
 import spdx.License;
 
-var license1: License = License.MIT;
-var license2: Null<License> = License.getById("GPL-3.0-or-later");
-var license3: Null<License> = License.getByName("Mozilla Public License 2.0");
+final license1: License = License.MIT;
+final license2: Null<License> = License.getById("GPL-3.0-or-later");
+final license3: Null<License> = License.getByName("Mozilla Public License 2.0");
 
 trace(license1.name);          // "MIT License"
 trace(license1.id);            // "MIT"
@@ -22,33 +24,36 @@ trace(license1.isOsiApproved); // true
 trace(license1.isFsfLibre);    // true
 ```
 
+To check if an expression is valid and matches your custom criteria:
+
 ```haxe
 import spdx.Expression;
 import spdx.ExpressionTools;
 
-var expr1: Null<Expression> = ExpressionTools.parse("MIT OR Apache-2.0");
-var expr2: Null<Expression> = ExpressionTools.parse("Beerware WITH Bootloader-exception");
+final expr1: Null<Expression> = ExpressionTools.parse("GPL-3.0-only");
+final expr2: Null<Expression> = ExpressionTools.parse("MIT OR Apache-2.0");
+final expr3: Null<Expression> = ExpressionTools.parse("Beerware WITH Bootloader-exception");
 
 function matches(expr: Null<Expression>): Bool {
     return switch expr {
-        case null: false;
-        case Simple(licenseExpr):
-            switch (licenseExpr) {
-                case Listed(license, orAnyLater): license.isFsfLibre;
-                case Custom(documentRef, licenseRef): false;
-                case None, NoAssertion: false;
-            };
+        case null:
+            false;
+        case Simple(Listed(license, _)):
+            license.isFsfLibre && !license.isDeprecated;
+        case Simple(Custom(_, _)), Simple(None), Simple(NoAssertion):
+            false;
         case Or(left, right):
             matches(left) || matches(right);
         case And(left, right):
             matches(left) && matches(right);
-        case With(licenseExpr, exceptionExpr):
+        case With(licenseExpr, _):
             matches(Expression.Simple(licenseExpr));
     };
 }
 
 trace(matches(expr1)); // true
-trace(matches(expr2)); // false
+trace(matches(expr2)); // true
+trace(matches(expr3)); // false
 ```
 
 ## Notices
