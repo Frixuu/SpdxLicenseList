@@ -17,6 +17,21 @@ private function isValidIdentifier(name: String): Bool {
 }
 
 private final PREFIX_DOCUMENT_REF: String = "documentref-";
+
+private function extractDocumentName(firstPart: String): Null<String> {
+
+    if (!firstPart.toLowerCase().startsWith(PREFIX_DOCUMENT_REF)) {
+        return null;
+    }
+    
+    final docName = firstPart.substring(PREFIX_DOCUMENT_REF.length);
+    return if (isValidIdentifier(docName)) {
+        docName;
+    } else {
+        null;
+    };
+}
+
 private final PREFIX_LICENSE_REF: String = "licenseref-";
 private final PREFIX_ADDITION_REF: String = "additionref-";
 private final NONE: String = "none";
@@ -63,21 +78,13 @@ private function parseLicenseExpr(name: String, plus: Bool): Null<LicenseExpr> {
     
     var document: Null<String> = null;
     if (parts.length == 2) {
-        document = parts[0];
-        if (!document.toLowerCase().startsWith(PREFIX_DOCUMENT_REF)) {
-            return null;
-        }
-        document = document.substring(PREFIX_DOCUMENT_REF.length);
-        if (!isValidIdentifier(document)) {
+        document = extractDocumentName(parts[0]);
+        if (document == null) {
             return null;
         }
     }
     
-    var license = if (parts.length == 2) {
-        parts[1];
-    } else {
-        parts[0];
-    };
+    var license = parts[if (parts.length == 2) 1 else 0];
     if (!license.toLowerCase().startsWith(PREFIX_LICENSE_REF)) {
         return null;
     }
@@ -107,21 +114,13 @@ private function parseExceptionExpr(name: String): Null<ExceptionExpr> {
     
     var document: Null<String> = null;
     if (parts.length == 2) {
-        document = parts[0];
-        if (!document.toLowerCase().startsWith(PREFIX_DOCUMENT_REF)) {
-            return null;
-        }
-        document = document.substring(PREFIX_DOCUMENT_REF.length);
-        if (!isValidIdentifier(document)) {
+        document = extractDocumentName(parts[0]);
+        if (document == null) {
             return null;
         }
     }
     
-    var exception = if (parts.length == 2) {
-        parts[1];
-    } else {
-        parts[0];
-    };
+    var exception = parts[if (parts.length == 2) 1 else 0];
     if (!exception.toLowerCase().startsWith(PREFIX_ADDITION_REF)) {
         return null;
     }

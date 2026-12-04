@@ -66,9 +66,10 @@
     {
       "type": "CodeSimilarity",
       "props": {
-        "severity": "IGNORE",
+        "severity": "INFO",
+        "thresholdSimilar": 80,
         "severityIdentical": "WARNING",
-        "thresholdIdentical": 30
+        "thresholdIdentical": 50
       }
     },
     {
