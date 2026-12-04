@@ -522,7 +522,6 @@
   "exclude": {
     "CodeSimilarity": ["tests", "src/spdx/_internal/macro"],
     "FieldDocComment": ["tests"],
-    "LocalVariableName": ["tests"],
     "TypeDocComment": ["tests", "src/spdx/_internal/macro"],
     "Return": ["tests"],
     "version": 1
