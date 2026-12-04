@@ -8,6 +8,8 @@ import spdx.Expression.LicenseExpr;
 import spdx.Expression.Or;
 import spdx.Expression.Simple;
 import spdx.Expression.With;
+import spdx.ExpressionTools.mustParse;
+import spdx.ExpressionTools.parse;
 import spdx.License;
 import spdx.expression.InvalidExpressionException;
 import utest.Assert;
@@ -101,6 +103,7 @@ class ExpressionParseTest extends Test {
         Assert.isNull(ExpressionTools.parse(" AND "));
         Assert.isNull(ExpressionTools.parse(" OR "));
         Assert.isNull(ExpressionTools.parse(" WITH "));
+        Assert.isNull(ExpressionTools.parse("(AND)"));
         Assert.isNull(ExpressionTools.parse("(MIT)(MIT)"));
         Assert.isNull(ExpressionTools.parse("NONE+"));
         Assert.isNull(ExpressionTools.parse("NOASSERTION+"));
@@ -130,11 +133,12 @@ class ExpressionParseTest extends Test {
     
     @:nullSafety(Off)
     public function test__Passing_null_as_an_argument_throws_an_exception() {
-        Assert.exception(() -> ExpressionTools.parse(null), ArgumentException);
-        Assert.exception(() -> ExpressionTools.mustParse(null), ArgumentException);
+        Assert.exception(() -> parse(null), ArgumentException);
+        Assert.exception(() -> mustParse(null), ArgumentException);
     }
     
-    public function test__mustParse_throws_on_parse_fail() {
-        Assert.exception(() -> ExpressionTools.mustParse("no"), InvalidExpressionException);
+    public function test__mustParse_throws_on_fail() {
+        Assert.exception(() -> mustParse("tokenizer +"), InvalidExpressionException);
+        Assert.exception(() -> mustParse("parser"), InvalidExpressionException);
     }
 }
