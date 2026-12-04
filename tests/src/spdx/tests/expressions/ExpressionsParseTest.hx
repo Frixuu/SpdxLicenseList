@@ -17,7 +17,7 @@ import utest.Test;
 
 using spdx.ExpressionTools;
 
-class ExpressionParseTest extends Test {
+class ExpressionsParseTest extends Test {
 
     public function test__Simple_expressions_are_correctly_parsed() {
         Assert.same(Simple(Listed(License.MIT, false)), ExpressionTools.mustParse("MIT"));

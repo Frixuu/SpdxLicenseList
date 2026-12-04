@@ -4,11 +4,11 @@ package spdx.tests;
 import instrument.coverage.Coverage;
 import spdx.tests.exceptions.ExceptionsInvalidTest;
 import spdx.tests.exceptions.NokiaQtExceptionTest;
-import spdx.tests.expressions.ExpressionParseTest;
-import spdx.tests.expressions.ExpressionStringifyTest;
 import spdx.tests.expressions.ExpressionsAndTest;
 import spdx.tests.expressions.ExpressionsOrTest;
+import spdx.tests.expressions.ExpressionsParseTest;
 import spdx.tests.expressions.ExpressionsPlusTest;
+import spdx.tests.expressions.ExpressionsStringifyTest;
 import spdx.tests.expressions.ExpressionsWithTest;
 import spdx.tests.expressions.TokenizerTest;
 import spdx.tests.licenses.LicensesInvalidTest;
@@ -26,8 +26,8 @@ final class TestSuiteMain {
         });
         
         runner.addCase(new ExceptionsInvalidTest());
-        runner.addCase(new ExpressionParseTest());
-        runner.addCase(new ExpressionStringifyTest());
+        runner.addCase(new ExpressionsParseTest());
+        runner.addCase(new ExpressionsStringifyTest());
         runner.addCase(new ExpressionsAndTest());
         runner.addCase(new ExpressionsOrTest());
         runner.addCase(new ExpressionsPlusTest());

@@ -12,7 +12,7 @@ import utest.Test;
 
 using spdx.ExpressionTools;
 
-class ExpressionStringifyTest extends Test {
+class ExpressionsStringifyTest extends Test {
 
     public function test__Simple_expressions_are_correctly_stringified() {
         Assert.same("MIT", Simple(Listed(License.MIT, false)).stringify());
