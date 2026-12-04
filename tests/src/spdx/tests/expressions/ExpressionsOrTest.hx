@@ -18,6 +18,12 @@ class ExpressionsOrTest extends Test {
         Assert.same(Or(MIT, MIT), parse("MIT Or MIT"));
     }
     
+    public function test__OR_operator_requires_whitespace_on_both_sides() {
+        Assert.isNull(parse("MIT+OR MIT"));
+        Assert.isNull(parse("(MIT)OR MIT"));
+        Assert.isNull(parse("MIT OR(MIT)"));
+    }
+    
     public function test__OR_operator_cannot_be_used_with_NONE_and_NOASSERTION() {
         Assert.isNull(parse("MIT OR NONE"));
         Assert.isNull(parse("NONE OR MIT"));

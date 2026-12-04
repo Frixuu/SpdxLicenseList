@@ -17,6 +17,7 @@ private function nameToToken(name: String): Token {
 function tokenizeExpr(source: String): TokenizeResult {
 
     final tokens: Array<Token> = [];
+    var wasWhitespace: Bool = false;
     var identStart: Null<Int> = null;
     var index: Int = 0;
     
@@ -27,21 +28,36 @@ function tokenizeExpr(source: String): TokenizeResult {
             switch char {
                 case " ".code:
                     final name = source.substring(identStart, index);
-                    final token = nameToToken(name);
-                    tokens.push(token);
+                    switch nameToToken(name) {
+                        case Token.OpAnd, Token.OpOr, Token.OpWith if (!wasWhitespace):
+                            return Err(MissingRequiredWhitespace);
+                        case other:
+                            tokens.push(other);
+                    }
                     identStart = null;
+                    wasWhitespace = true;
                 case "(".code:
                     final name = source.substring(identStart, index);
-                    final token = nameToToken(name);
-                    tokens.push(token);
-                    tokens.push(Token.OpenParen);
+                    switch nameToToken(name) {
+                        case Token.OpAnd, Token.OpOr, Token.OpWith:
+                            return Err(MissingRequiredWhitespace);
+                        case other:
+                            tokens.push(other);
+                            tokens.push(Token.OpenParen);
+                    }
                     identStart = null;
+                    wasWhitespace = false;
                 case ")".code:
                     final name = source.substring(identStart, index);
-                    final token = nameToToken(name);
-                    tokens.push(token);
-                    tokens.push(Token.CloseParen);
+                    switch nameToToken(name) {
+                        case Token.OpAnd, Token.OpOr, Token.OpWith:
+                            return Err(MissingRequiredWhitespace);
+                        case other:
+                            tokens.push(other);
+                            tokens.push(Token.CloseParen);
+                    }
                     identStart = null;
+                    wasWhitespace = false;
                 case "+".code:
                     final name = source.substring(identStart, index);
                     switch nameToToken(name) {
@@ -49,22 +65,25 @@ function tokenizeExpr(source: String): TokenizeResult {
                             tokens.push(Token.Identifier(ident));
                             tokens.push(Token.OpPlus);
                         case _:
-                            return Err(TokenizeResultError.UnexpectedOperatorPlus);
+                            return Err(UnexpectedOperatorPlus);
                     }
                     identStart = null;
+                    wasWhitespace = false;
                 case _:
                     // continue reading identifier
             }
         } else {
             switch char {
                 case " ".code:
-                    // ignore whitespace
+                    wasWhitespace = true;
                 case "(".code:
                     tokens.push(Token.OpenParen);
+                    wasWhitespace = false;
                 case ")".code:
                     tokens.push(Token.CloseParen);
+                    wasWhitespace = false;
                 case "+".code:
-                    return Err(TokenizeResultError.UnexpectedOperatorPlus);
+                    return Err(UnexpectedOperatorPlus);
                 case _:
                     identStart = index;
             }
@@ -87,7 +106,6 @@ function tokenizeExpr(source: String): TokenizeResult {
 enum TokenizeResultError {
     MissingRequiredWhitespace;
     UnexpectedOperatorPlus;
-    Other(message: String);
 }
 
 /**
