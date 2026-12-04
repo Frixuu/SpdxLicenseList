@@ -5,7 +5,7 @@ package spdx;
     Information about an exception to a license.
 **/
 #if !macro
-@:build(spdx._internal.DataBuilder.generateExceptions())
+@:build(spdx._internal.macro.DataBuilder.generateExceptions())
 #end
 final class Exception {
 
@@ -27,7 +27,7 @@ final class Exception {
     /**
         Creates a new license exception object.
     **/
-    @:allow(spdx._internal.DataBuilder)
+    @:allow(spdx._internal.macro.DataBuilder)
     private function new(name: String, id: String, isDeprecated: Bool) {
         this.name = name;
         this.id = id;

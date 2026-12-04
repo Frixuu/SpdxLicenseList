@@ -520,11 +520,11 @@
     }
   ],
   "exclude": {
-    "CodeSimilarity": ["tests", "src/spdx/_internal"],
+    "CodeSimilarity": ["tests", "src/spdx/_internal/macro"],
     "FieldDocComment": ["tests"],
     "LocalVariableName": ["tests"],
     "MethodName": ["tests"],
-    "TypeDocComment": ["tests", "src/spdx/_internal"],
+    "TypeDocComment": ["tests", "src/spdx/_internal/macro"],
     "Return": ["tests"],
     "version": 1
   },

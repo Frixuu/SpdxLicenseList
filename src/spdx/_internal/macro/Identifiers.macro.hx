@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: Zlib
-package spdx._internal;
+package spdx._internal.macro;
 
 import spdx.Exception;
 import spdx.License;
 
 using StringTools;
 
-function sanitizeName(name: String): String {
+private function sanitizeName(name: String): String {
     final sb = new StringBuf();
     for (i in 0...name.length) {
         final c = name.charCodeAt(i);
@@ -20,7 +20,7 @@ function sanitizeName(name: String): String {
     return sb.toString();
 }
 
-function toScreamingSnakeCase(name: String): String {
+private function toScreamingSnakeCase(name: String): String {
     final sb = new StringBuf();
     var i = 0;
     for (part in name.replace("-", " ").trim().split(" ")) {
@@ -35,21 +35,7 @@ function toScreamingSnakeCase(name: String): String {
     return sb.toString();
 }
 
-function makeLicenseIdentifier(license: License): String {
-    var name = license.id;
-    if (name.toLowerCase().endsWith("license")) {
-        name = name.substr(0, name.length - "license".length);
-    }
-    return mangleName(name);
-}
-
-function makeExceptionIdentifier(exception: Exception): String {
-    var name = exception.id;
-    name = name.replace("exception", " ");
-    return mangleName(name);
-}
-
-function mangleName(name: String): String {
+private function mangleName(name: String): String {
 
     var name = sanitizeName(
         name.replace("\"", " ")
@@ -64,4 +50,18 @@ function mangleName(name: String): String {
     }
     
     return name;
+}
+
+function makeLicenseIdentifier(license: License): String {
+    var name = license.id;
+    if (name.toLowerCase().endsWith("license")) {
+        name = name.substr(0, name.length - "license".length);
+    }
+    return mangleName(name);
+}
+
+function makeExceptionIdentifier(exception: Exception): String {
+    var name = exception.id;
+    name = name.replace("exception", " ");
+    return mangleName(name);
 }

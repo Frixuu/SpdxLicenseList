@@ -10,7 +10,7 @@
 --define no-deprecation-warnings
 
 --macro nullSafety("spdx", StrictThreaded)
---macro instrument.Instrumentation.coverage(["spdx"], ["../src"], ["spdx._internal"])
+--macro instrument.Instrumentation.coverage(["spdx"], ["../src"], ["spdx._internal.macro"])
 --main spdx.tests.TestSuiteMain
 
 --each

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Zlib
-package spdx._internal;
+package spdx._internal.macro;
 
 typedef Item = {
     reference: String,

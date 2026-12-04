@@ -5,7 +5,7 @@ package spdx;
     Information about a license.
 **/
 #if !macro
-@:build(spdx._internal.DataBuilder.generateLicenses())
+@:build(spdx._internal.macro.DataBuilder.generateLicenses())
 #end
 final class License {
 
@@ -42,7 +42,7 @@ final class License {
     /**
         Creates a new license object.
     **/
-    @:allow(spdx._internal.DataBuilder)
+    @:allow(spdx._internal.macro.DataBuilder)
     private function new(
         name: String,
         id: String,
