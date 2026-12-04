@@ -14,7 +14,7 @@ private function nameToToken(name: String): Token {
     };
 }
 
-function tokenizeExpr(source: String): Array<Token> {
+function tokenizeExpr(source: String): TokenizeResult {
 
     final tokens: Array<Token> = [];
     var identStart: Null<Int> = null;
@@ -27,22 +27,30 @@ function tokenizeExpr(source: String): Array<Token> {
             switch char {
                 case " ".code:
                     final name = source.substring(identStart, index);
-                    tokens.push(nameToToken(name));
+                    final token = nameToToken(name);
+                    tokens.push(token);
                     identStart = null;
                 case "(".code:
                     final name = source.substring(identStart, index);
-                    tokens.push(nameToToken(name));
+                    final token = nameToToken(name);
+                    tokens.push(token);
                     tokens.push(Token.OpenParen);
                     identStart = null;
                 case ")".code:
                     final name = source.substring(identStart, index);
-                    tokens.push(nameToToken(name));
+                    final token = nameToToken(name);
+                    tokens.push(token);
                     tokens.push(Token.CloseParen);
                     identStart = null;
                 case "+".code:
                     final name = source.substring(identStart, index);
-                    tokens.push(nameToToken(name));
-                    tokens.push(Token.OpPlus);
+                    switch nameToToken(name) {
+                        case Token.Identifier(ident):
+                            tokens.push(Token.Identifier(ident));
+                            tokens.push(Token.OpPlus);
+                        case _:
+                            return Err(TokenizeResultError.UnexpectedOperatorPlus);
+                    }
                     identStart = null;
                 case _:
                     // continue reading identifier
@@ -56,7 +64,7 @@ function tokenizeExpr(source: String): Array<Token> {
                 case ")".code:
                     tokens.push(Token.CloseParen);
                 case "+".code:
-                    tokens.push(Token.OpPlus);
+                    return Err(TokenizeResultError.UnexpectedOperatorPlus);
                 case _:
                     identStart = index;
             }
@@ -70,7 +78,24 @@ function tokenizeExpr(source: String): Array<Token> {
         tokens.push(nameToToken(name));
     }
     
-    return tokens;
+    return Ok(tokens);
+}
+
+/**
+    Error that occurred while tokenizing an SPDX expression.
+**/
+enum TokenizeResultError {
+    MissingRequiredWhitespace;
+    UnexpectedOperatorPlus;
+    Other(message: String);
+}
+
+/**
+    Result of tokenizing an SPDX expression.
+**/
+enum TokenizeResult {
+    Ok(tokens: Array<Token>);
+    Err(error: TokenizeResultError);
 }
 
 /**

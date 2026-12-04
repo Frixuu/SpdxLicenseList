@@ -33,7 +33,13 @@ final class ExpressionTools {
             throw new ArgumentException("source", "source cannot be null");
         }
         
-        final tokens = tokenizeExpr(source);
+        final tokens = switch tokenizeExpr(source) {
+            case Ok(tokens):
+                tokens;
+            case Err(_):
+                return null;
+        };
+        
         return switch parseImpl(tokens) {
             case Ok(expr):
                 expr;
@@ -55,12 +61,18 @@ final class ExpressionTools {
             throw new ArgumentException("source", "source cannot be null");
         }
         
-        final tokens = tokenizeExpr(source);
+        final tokens = switch tokenizeExpr(source) {
+            case Ok(tokens):
+                tokens;
+            case Err(e):
+                throw new InvalidExpressionException('could not tokenize: ${Std.string(e)}');
+        };
+        
         return switch parseImpl(tokens) {
             case Ok(expr):
                 expr;
             case Err(message):
-                throw new InvalidExpressionException(message);
+                throw new InvalidExpressionException('could not parse: $message');
         };
     }
 }
