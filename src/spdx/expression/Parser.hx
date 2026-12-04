@@ -212,6 +212,8 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                 switch stack.pop() {
                     case null:
                         return Err("unexpected WITH without left operand");
+                    case Simple(None), Simple(NoAssertion):
+                        return Err("WITH cannot be used with NONE or NOASSERTION");
                     case Simple(license):
                         @:nullSafety(Off) stack.push(With(license, null));
                     case other:

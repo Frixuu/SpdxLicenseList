@@ -8,6 +8,7 @@ import spdx.tests.expressions.ExpressionParseTest;
 import spdx.tests.expressions.ExpressionStringifyTest;
 import spdx.tests.expressions.ExpressionsAndTest;
 import spdx.tests.expressions.ExpressionsOrTest;
+import spdx.tests.expressions.ExpressionsWithTest;
 import spdx.tests.expressions.TokenizerTest;
 import spdx.tests.licenses.LicensesInvalidTest;
 import spdx.tests.licenses.MitTest;
@@ -28,6 +29,7 @@ final class TestSuiteMain {
         runner.addCase(new ExpressionStringifyTest());
         runner.addCase(new ExpressionsAndTest());
         runner.addCase(new ExpressionsOrTest());
+        runner.addCase(new ExpressionsWithTest());
         runner.addCase(new LicensesInvalidTest());
         runner.addCase(new MitTest());
         runner.addCase(new NokiaQtExceptionTest());
