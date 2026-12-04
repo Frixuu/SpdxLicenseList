@@ -203,6 +203,8 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                 switch stack.pop() {
                     case null:
                         return Err("unexpected OR without left operand");
+                    case Simple(None), Simple(NoAssertion):
+                        return Err("OR cannot be used with NONE or NOASSERTION");
                     case other:
                         @:nullSafety(Off) stack.push(Or(other, null));
                 }
@@ -231,9 +233,14 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                             if (expr == null) return Err('"$name" is not a valid license');
                             stack.push(And(left, Simple(expr)));
                         case Or(left, null):
-                            final expr = parseLicenseExpr(name, orLater);
-                            if (expr == null) return Err('"$name" is not a valid license');
-                            stack.push(Or(left, Simple(expr)));
+                            switch parseLicenseExpr(name, orLater) {
+                                case null:
+                                    return Err('"$name" is not a valid license');
+                                case None, NoAssertion:
+                                    return Err("OR cannot be used with NONE or NOASSERTION");
+                                case other:
+                                    stack.push(Or(left, Simple(other)));
+                            }
                         case With(license, null):
                             if (orLater) {
                                 return Err('unexpected binop + after exception name "$name"');
