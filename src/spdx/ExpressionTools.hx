@@ -5,7 +5,6 @@ import haxe.exceptions.ArgumentException;
 import spdx._internal.Parser.parseImpl;
 import spdx._internal.Stringifier.stringifyExpr;
 import spdx._internal.Tokenizer.tokenizeExpr;
-import spdx.expression.InvalidExpressionException;
 
 /**
     Utilities for dealing with `spdx.Expression`s.

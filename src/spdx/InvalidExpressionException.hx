@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Zlib
-package spdx.expression;
+package spdx;
 
 import haxe.Exception;
 

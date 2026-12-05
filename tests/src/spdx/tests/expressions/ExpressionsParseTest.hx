@@ -9,8 +9,8 @@ import spdx.Expression.Simple;
 import spdx.Expression.With;
 import spdx.ExpressionTools.mustParse;
 import spdx.ExpressionTools.parse;
+import spdx.InvalidExpressionException;
 import spdx.License;
-import spdx.expression.InvalidExpressionException;
 import utest.Assert;
 import utest.Test;
 
