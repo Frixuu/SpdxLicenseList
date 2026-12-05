@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Zlib
 package spdx.tests.expressions;
 
-import haxe.exceptions.ArgumentException;
 import spdx.Exception;
 import spdx.Expression.And;
 import spdx.Expression.Or;
@@ -11,6 +10,7 @@ import spdx.ExpressionTools.mustParse;
 import spdx.ExpressionTools.parse;
 import spdx.InvalidExpressionException;
 import spdx.License;
+import spdx.NullArgumentException;
 import utest.Assert;
 import utest.Test;
 
@@ -129,8 +129,8 @@ class ExpressionsParseTest extends Test {
     
     @:nullSafety(Off)
     public function test__Passing_null_as_an_argument_throws_an_exception() {
-        Assert.exception(() -> parse(null), ArgumentException);
-        Assert.exception(() -> mustParse(null), ArgumentException);
+        Assert.exception(() -> parse(null), NullArgumentException);
+        Assert.exception(() -> mustParse(null), NullArgumentException);
     }
     
     public function test__mustParse_throws_on_fail() {

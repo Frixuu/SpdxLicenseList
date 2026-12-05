@@ -156,7 +156,7 @@ final class DataBuilder {
                 }],
                 ret: macro : Null<spdx.License>,
                 expr: macro return if (id == null) {
-                    throw new haxe.exceptions.ArgumentException("id", "id cannot be null");
+                    throw new spdx.NullArgumentException("id");
                 } else {
                     spdx.License.__ALL_BY_ID.get(id.toLowerCase());
                 },
@@ -198,7 +198,7 @@ final class DataBuilder {
                 }],
                 ret: macro : Null<spdx.License>,
                 expr: macro return if (name == null) {
-                    throw new haxe.exceptions.ArgumentException("name", "name cannot be null");
+                    throw new spdx.NullArgumentException("name");
                 } else {
                     spdx.License.__ALL_BY_NAME.get(name);
                 },
@@ -328,7 +328,7 @@ final class DataBuilder {
                 }],
                 ret: macro : Null<spdx.Exception>,
                 expr: macro return if (id == null) {
-                    throw new haxe.exceptions.ArgumentException("id", "id cannot be null");
+                    throw new spdx.NullArgumentException("id");
                 } else {
                     spdx.Exception.__ALL_BY_ID.get(id.toLowerCase());
                 },
@@ -370,7 +370,7 @@ final class DataBuilder {
                 }],
                 ret: macro : Null<spdx.Exception>,
                 expr: macro return if (name == null) {
-                    throw new haxe.exceptions.ArgumentException("name", "name cannot be null");
+                    throw new spdx.NullArgumentException("name");
                 } else {
                     spdx.Exception.__ALL_BY_NAME.get(name);
                 },

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Zlib
 package spdx;
 
-import haxe.exceptions.ArgumentException;
 import spdx._internal.Parser;
 import spdx._internal.Stringifier.stringifyExpr;
 import spdx._internal.Tokenizer.tokenizeExpr;
@@ -24,12 +23,12 @@ final class ExpressionTools {
         Parses an expression from a string.
         @param source The source string.
         @return The parsed expression, or `null` if the string is not a valid expression.
-        @throws ArgumentException if source is null.
+        @throws NullArgumentException if source is null.
     **/
     public static function parse(source: String): Null<Expression> {
     
         if (source == null) {
-            throw new ArgumentException("source", "source cannot be null");
+            throw new NullArgumentException("source");
         }
         
         final tokens = switch tokenizeExpr(source) {
@@ -51,13 +50,13 @@ final class ExpressionTools {
         Parses an expression from a string.
         @param source The source string.
         @return The parsed expression.
-        @throws ArgumentException if source is null.
+        @throws NullArgumentException if source is null.
         @throws InvalidExpressionException if source string is not a valid expression.
     **/
     public static function mustParse(source: String): Expression {
     
         if (source == null) {
-            throw new ArgumentException("source", "source cannot be null");
+            throw new NullArgumentException("source");
         }
         
         final tokens = switch tokenizeExpr(source) {

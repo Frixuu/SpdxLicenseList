@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Zlib
 package spdx.tests.licenses;
 
-import haxe.exceptions.ArgumentException;
 import spdx.License;
+import spdx.NullArgumentException;
 import utest.Assert;
 import utest.Test;
 
@@ -29,7 +29,7 @@ class LicensesInvalidTest extends Test {
     
     @:nullSafety(Off)
     public function test__Lookup_of_null_throws_an_exception() {
-        Assert.exception(() -> License.getById(null), ArgumentException);
-        Assert.exception(() -> License.getByName(null), ArgumentException);
+        Assert.exception(() -> License.getById(null), NullArgumentException);
+        Assert.exception(() -> License.getByName(null), NullArgumentException);
     }
 }
