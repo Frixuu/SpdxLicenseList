@@ -56,34 +56,29 @@ final class DataBuilder {
         final licensesByIdentifier: StringMap<LicenseInfo> = new StringMap();
         final licenseInfos: Array<LicenseInfo> = data.licenses.map(def -> {
         
-            final license = new License(
-                def.name,
-                def.licenseId,
-                def.isDeprecatedLicenseId,
-                def.isOsiApproved,
-                def.isFsfLibre
-            );
-            
             final licenseInfo: LicenseInfo = {
-                identifier: Identifiers.makeLicenseIdentifier(license),
-                license: license,
+                identifier: Identifiers.makeLicenseIdentifier(def.licenseId),
+                license: new License(
+                    def.name,
+                    def.licenseId,
+                    def.isDeprecatedLicenseId,
+                    def.isOsiApproved,
+                    def.isFsfLibre
+                )
             };
             
-            {
-                final existing = licensesByName.get(license.name);
-                if (existing == null || existing.license.isDeprecated) {
-                    licensesByName.set(license.name, licenseInfo);
-                }
+            final existingByName = licensesByName.get(def.name);
+            if (existingByName == null || existingByName.license.isDeprecated) {
+                licensesByName.set(def.name, licenseInfo);
             }
-            {
-                final existing = licensesByIdentifier.get(licenseInfo.identifier);
-                if (existing == null) {
-                    licensesByIdentifier.set(licenseInfo.identifier, licenseInfo);
-                } else if (existing.license.isDeprecated) {
-                    existing.identifier = existing.identifier + "_";
-                    licensesByIdentifier.set(existing.identifier, existing);
-                    licensesByIdentifier.set(licenseInfo.identifier, licenseInfo);
-                }
+            
+            final existingById = licensesByIdentifier.get(licenseInfo.identifier);
+            if (existingById == null) {
+                licensesByIdentifier.set(licenseInfo.identifier, licenseInfo);
+            } else if (existingById.license.isDeprecated) {
+                existingById.identifier = existingById.identifier + "_";
+                licensesByIdentifier.set(existingById.identifier, existingById);
+                licensesByIdentifier.set(licenseInfo.identifier, licenseInfo);
             }
             
             return licenseInfo;
@@ -252,20 +247,18 @@ final class DataBuilder {
         final exceptionsByName: StringMap<ExceptionInfo> = new StringMap();
         final exceptionInfos: Array<ExceptionInfo> = data.exceptions.map(def -> {
         
-            final exception = new Exception(
-                def.name,
-                def.licenseExceptionId,
-                def.isDeprecatedLicenseId
-            );
-            
             final exceptionInfo: ExceptionInfo = {
-                identifier: Identifiers.makeExceptionIdentifier(exception),
-                exception: exception,
+                identifier: Identifiers.makeExceptionIdentifier(def.licenseExceptionId),
+                exception: new Exception(
+                    def.name,
+                    def.licenseExceptionId,
+                    def.isDeprecatedLicenseId
+                )
             };
             
-            final existing = exceptionsByName.get(exception.name);
+            final existing = exceptionsByName.get(def.name);
             if (existing == null || existing.exception.isDeprecated) {
-                exceptionsByName.set(exception.name, exceptionInfo);
+                exceptionsByName.set(def.name, exceptionInfo);
             }
             
             return exceptionInfo;

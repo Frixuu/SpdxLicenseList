@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Zlib
 package spdx._internal.macro;
 
-import spdx.Exception;
-import spdx.License;
-
 using StringTools;
 
 private function sanitizeName(name: String): String {
@@ -52,16 +49,16 @@ private function mangleName(name: String): String {
     return name;
 }
 
-function makeLicenseIdentifier(license: License): String {
-    var name = license.id;
+function makeLicenseIdentifier(id: String): String {
+    var name = id;
     if (name.toLowerCase().endsWith("license")) {
         name = name.substr(0, name.length - "license".length);
     }
     return mangleName(name);
 }
 
-function makeExceptionIdentifier(exception: Exception): String {
-    var name = exception.id;
+function makeExceptionIdentifier(id: String): String {
+    var name = id;
     name = name.replace("exception", " ");
     return mangleName(name);
 }
