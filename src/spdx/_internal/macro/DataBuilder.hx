@@ -1,30 +1,39 @@
 // SPDX-License-Identifier: Zlib
 package spdx._internal.macro;
 
+import spdx.Exception;
+import spdx.License;
 #if macro
 import haxe.Json;
 import haxe.ds.StringMap;
 import haxe.io.Path;
 import haxe.macro.Context;
 import haxe.macro.Expr;
-import spdx.Exception;
-import spdx.License;
 import sys.FileSystem;
 import sys.io.File;
 
 using Lambda;
+#end
 
+/**
+    Pairs a generated Haxe identifier to a license object.
+**/
 typedef LicenseInfo = {
     identifier: String,
     license: License,
 };
 
+/**
+    Pairs a generated Haxe identifier to an exception object.
+**/
 typedef ExceptionInfo = {
     identifier: String,
     exception: Exception,
 };
 
-#end
+/**
+    Contains build macros generating objects from data files.
+**/
 final class DataBuilder {
 
     /**

@@ -523,7 +523,7 @@
   "exclude": {
     "CodeSimilarity": ["tests", "src/spdx/_internal/macro"],
     "FieldDocComment": ["tests"],
-    "TypeDocComment": ["tests", "src/spdx/_internal/macro"],
+    "TypeDocComment": ["tests"],
     "Return": ["tests"],
     "version": 1
   },
