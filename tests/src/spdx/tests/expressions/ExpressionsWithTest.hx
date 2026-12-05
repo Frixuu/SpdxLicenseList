@@ -9,6 +9,7 @@ import spdx.License;
 import utest.Assert;
 import utest.Test;
 
+@:nullSafety(Off)
 class ExpressionsWithTest extends Test {
 
     private static final APACHE_2_0: LicenseExpr = Listed(License.APACHE_2_0, false);

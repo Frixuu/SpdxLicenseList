@@ -16,6 +16,7 @@ import utest.Test;
 
 using spdx.ExpressionTools;
 
+@:nullSafety(Off)
 class ExpressionsParseTest extends Test {
 
     private static final MIT: Expression = Simple(Listed(License.MIT, false));
@@ -127,7 +128,6 @@ class ExpressionsParseTest extends Test {
         Assert.isNull(parse("GPL-2.0-or-later WITH DocumentRef-custom"));
     }
     
-    @:nullSafety(Off)
     public function test__Passing_null_as_an_argument_throws_an_exception() {
         Assert.exception(() -> parse(null), NullArgumentException);
         Assert.exception(() -> mustParse(null), NullArgumentException);

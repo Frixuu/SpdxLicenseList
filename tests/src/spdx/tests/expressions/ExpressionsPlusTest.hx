@@ -7,6 +7,7 @@ import spdx.License;
 import utest.Assert;
 import utest.Test;
 
+@:nullSafety(Off)
 class ExpressionsPlusTest extends Test {
 
     public function test__Operator_PLUS_requires_listed_license_ID() {

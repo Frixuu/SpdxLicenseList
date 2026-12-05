@@ -7,6 +7,7 @@ import spdx.License;
 import utest.Assert;
 import utest.Test;
 
+@:nullSafety(Off)
 class ExpressionsOrTest extends Test {
 
     private static final MIT: Expression = Simple(Listed(License.MIT, false));

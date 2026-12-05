@@ -6,6 +6,7 @@ import spdx.NullArgumentException;
 import utest.Assert;
 import utest.Test;
 
+@:nullSafety(Off)
 class LicensesInvalidTest extends Test {
 
     public function test__Lookup_of_invalid_license_IDs_returns_null() {
@@ -27,7 +28,6 @@ class LicensesInvalidTest extends Test {
         Assert.isNull(License.getByName("NOASSERTION"));
     }
     
-    @:nullSafety(Off)
     public function test__Lookup_of_null_throws_an_exception() {
         Assert.exception(() -> License.getById(null), NullArgumentException);
         Assert.exception(() -> License.getByName(null), NullArgumentException);

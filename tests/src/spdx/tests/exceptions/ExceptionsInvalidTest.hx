@@ -5,6 +5,7 @@ import spdx.NullArgumentException;
 import utest.Assert;
 import utest.Test;
 
+@:nullSafety(Off)
 class ExceptionsInvalidTest extends Test {
 
     public function test__Lookup_of_invalid_exception_IDs_returns_null() {
@@ -27,7 +28,6 @@ class ExceptionsInvalidTest extends Test {
         Assert.isNull(Exception.getByName("NOASSERTION"));
     }
     
-    @:nullSafety(Off)
     public function test__Lookup_of_null_throws_an_exception() {
         Assert.exception(() -> Exception.getById(null), NullArgumentException);
         Assert.exception(() -> Exception.getByName(null), NullArgumentException);
