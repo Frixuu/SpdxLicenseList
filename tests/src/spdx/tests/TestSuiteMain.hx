@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Zlib
 package spdx.tests;
 
-import instrument.coverage.Coverage;
 import spdx.tests.exceptions.ExceptionsInvalidTest;
 import spdx.tests.exceptions.NokiaQtExceptionTest;
 import spdx.tests.expressions.ExpressionsAndTest;
@@ -21,9 +20,12 @@ final class TestSuiteMain {
     private static function main() {
     
         final runner = new Runner();
+        
+        #if instrument
         runner.onComplete.add(_ -> {
-            Coverage.endCoverage();
+            instrument.coverage.Coverage.endCoverage();
         });
+        #end
         
         runner.addCase(new ExceptionsInvalidTest());
         runner.addCase(new ExpressionsParseTest());
