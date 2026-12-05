@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Zlib
 package spdx.tests.expressions;
 
-import spdx.expression.Tokenizer.Token;
-import spdx.expression.Tokenizer.TokenizeResult.Err;
-import spdx.expression.Tokenizer.TokenizeResult.Ok;
-import spdx.expression.Tokenizer.tokenizeExpr;
+import spdx._internal.Tokenizer.Token;
+import spdx._internal.Tokenizer.TokenizeResult.Err;
+import spdx._internal.Tokenizer.TokenizeResult.Ok;
+import spdx._internal.Tokenizer.tokenizeExpr;
 import utest.Assert;
 import utest.Test;
 
