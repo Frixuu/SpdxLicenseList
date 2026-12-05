@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Zlib OR Unlicense
 package scripts;
 
 function main(): Void {
