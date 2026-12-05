@@ -2,8 +2,8 @@
 package spdx;
 
 import haxe.exceptions.ArgumentException;
+import spdx._internal.Parser.parseImpl;
 import spdx.expression.InvalidExpressionException;
-import spdx.expression.Parser.parseImpl;
 import spdx.expression.Stringifier.stringifyExpr;
 import spdx.expression.Tokenizer.tokenizeExpr;
 

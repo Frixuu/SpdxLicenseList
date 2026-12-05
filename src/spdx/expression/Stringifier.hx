@@ -36,8 +36,12 @@ function stringifyExpr(expr: Expression): String {
     return switch expr {
         case Simple(license):
             stringifyLicenseExpr(license);
+        case With(license, null):
+            '${stringifyLicenseExpr(license)} WITH';
         case With(license, exception):
             '${stringifyLicenseExpr(license)} WITH ${stringifyExceptionExpr(exception)}';
+        case Or(left, null):
+            '${stringifyExpr(left)} OR';
         case Or(left, right):
             '${stringifyExpr(left)} OR ${stringifyExpr(right)}';
         case And(left, right):
@@ -47,6 +51,7 @@ function stringifyExpr(expr: Expression): String {
             };
             final b = switch right {
                 case Or(_, _): '(${stringifyExpr(right)})';
+                case null: "";
                 case _: stringifyExpr(right);
             };
             '$a AND $b';

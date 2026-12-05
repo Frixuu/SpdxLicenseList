@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Zlib
-package spdx.expression;
+package spdx._internal;
 
 import haxe.ds.ReadOnlyArray;
 import spdx.Expression.ExceptionExpr;
 import spdx.Expression.LicenseExpr;
 import spdx.expression.Stringifier.stringifyExpr;
-import spdx.expression.Stringifier.stringifyLicenseExpr;
 import spdx.expression.Tokenizer.Token;
 
 using StringTools;
@@ -162,61 +161,57 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                     }
                 }
                 if (depth != 0) {
-                    return Err("unclosed parenthesis");
+                    return Err(UnclosedParen);
                 } else {
                     final expr = switch parseImpl(tokens.slice(index, indexClose - 1)) {
                         case Ok(expr): expr;
-                        case Err(message): return Err(message);
+                        case e: return e;
                     };
                     index = indexClose;
                     if (stack.length == 0) {
                         stack.push(expr);
                     } else {
                         switch stack.pop() {
-                            case Simple(license):
-                                final prev = stringifyLicenseExpr(license);
-                                final now = stringifyExpr(expr);
-                                return Err('unexpected parenthesis: first $prev, then ($now)');
                             case And(left, null):
                                 stack.push(And(left, expr));
                             case Or(left, null):
                                 stack.push(Or(left, expr));
                             case _:
-                                return Err('unexpected parenthesis $expr');
+                                return Err(UnexpectedParen);
                         }
                     }
                 }
                 
             case Token.CloseParen:
-                return Err("unexpected closing parenthesis");
+                return Err(UnexpectedParen);
             case Token.OpPlus:
-                return Err("unexpected binop +");
+                return Err(UnexpectedOperatorPlus);
             case Token.OpAnd:
                 switch stack.pop() {
                     case null:
-                        return Err("unexpected AND without left operand");
+                        return Err(UnexpectedOperatorAnd);
                     case other:
                         @:nullSafety(Off) stack.push(And(other, null));
                 }
             case Token.OpOr:
                 switch stack.pop() {
                     case null:
-                        return Err("unexpected OR without left operand");
+                        return Err(UnexpectedOperatorOr);
                     case Simple(None), Simple(NoAssertion):
-                        return Err("OR cannot be used with NONE or NOASSERTION");
+                        return Err(IllegalSpecialIdentifier);
                     case other:
                         @:nullSafety(Off) stack.push(Or(other, null));
                 }
             case Token.OpWith:
                 switch stack.pop() {
                     case null:
-                        return Err("unexpected WITH without left operand");
+                        return Err(UnexpectedOperatorWith);
                     case Simple(None), Simple(NoAssertion):
-                        return Err("WITH cannot be used with NONE or NOASSERTION");
+                        return Err(IllegalSpecialIdentifier);
                     case Simple(license):
                         @:nullSafety(Off) stack.push(With(license, null));
                     case other:
-                        return Err('left operand of WITH was expected to be a license, got $other');
+                        return Err(InvalidLicenseExpr(stringifyExpr(other)));
                 }
             case Token.Identifier(name):
                 final orLater = index < tokens.length && tokens[index] == Token.OpPlus;
@@ -226,38 +221,35 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
                 
                 if (stack.length >= 1) {
                     switch stack.pop() {
-                        case Simple(license):
-                            final prev = stringifyLicenseExpr(license);
-                            return Err('two identifiers in a row: first $prev, then "$name"');
                         case And(left, null):
                             final expr = parseLicenseExpr(name, orLater);
-                            if (expr == null) return Err('"$name" is not a valid license');
+                            if (expr == null) return Err(InvalidLicenseExpr(name));
                             stack.push(And(left, Simple(expr)));
                         case Or(left, null):
                             switch parseLicenseExpr(name, orLater) {
                                 case null:
-                                    return Err('"$name" is not a valid license');
+                                    return Err(InvalidLicenseExpr(name));
                                 case None, NoAssertion:
-                                    return Err("OR cannot be used with NONE or NOASSERTION");
+                                    return Err(IllegalSpecialIdentifier);
                                 case other:
                                     stack.push(Or(left, Simple(other)));
                             }
                         case With(license, null):
                             if (orLater) {
-                                return Err('unexpected binop + after exception name "$name"');
+                                return Err(UnexpectedOperatorPlus);
                             }
                             final expr = parseExceptionExpr(name);
                             if (expr == null) {
-                                return Err('$name is not a valid exception');
+                                return Err(InvalidExceptionExpr(name));
                             }
                             stack.push(With(license, expr));
                         case _:
-                            return Err('unexpected identifier "$name"');
+                            return Err(UnexpectedIdentifier(name));
                     }
                 } else {
                     final expr = parseLicenseExpr(name, orLater);
                     if (expr == null) {
-                        return Err('"$name" is not a valid license');
+                        return Err(InvalidLicenseExpr(name));
                     }
                     stack.push(Simple(expr));
                 }
@@ -266,25 +258,96 @@ function parseImpl(tokens: ReadOnlyArray<Token>): ParseResult {
     
     return switch stack.length {
         case 0:
-            Err("empty expression");
+            Err(Empty);
         case 1:
             switch stack[0] {
                 case With(_, null), And(_, null), Or(_, null):
-                    Err("unexpected end of expression, missing right operand");
+                    Err(MissingBinopRightOperand);
                 case expr:
                     Ok(expr);
             };
         case _:
             // Should be unreachable, but provide an error message just in case
             final repr = stack.map(e -> Std.string(e)).join(", ");
-            Err('unexpected illegal expression. stack (length ${stack.length}): $repr');
+            Err(Other('unexpected illegal expression. stack (length ${stack.length}): $repr'));
     };
+}
+
+/**
+    An error that can occur while parsing an expression.
+**/
+enum ParseError {
+
+    /**
+        There was nothing to parse.
+    **/
+    Empty;
+    
+    /**
+        The expression ended prematurely, leaving an open parenthesis behind.
+    **/
+    UnclosedParen;
+    
+    /**
+        The expression ended prematurely, leaving an operator (AND, OR, WITH) behind.
+    **/
+    MissingBinopRightOperand;
+    
+    /**
+        The parser encountered NONE or NOASSERTION in the context it could not be used.
+    **/
+    IllegalSpecialIdentifier;
+    
+    /**
+        The parser expected a valid license or special identifier, but got something else.
+    **/
+    InvalidLicenseExpr(expr: String);
+    
+    /**
+        The parser expected a valid exception, but got something else.
+    **/
+    InvalidExceptionExpr(expr: String);
+    
+    /**
+        The parser encountered AND where there should be none.
+    **/
+    UnexpectedOperatorAnd;
+    
+    /**
+        The parser encountered OR where there should be none.
+    **/
+    UnexpectedOperatorOr;
+    
+    /**
+        The parser encountered WITH where there should be none.
+    **/
+    UnexpectedOperatorWith;
+    
+    /**
+        The parser encountered + where there should be none.
+    **/
+    UnexpectedOperatorPlus;
+    
+    /**
+        The parser encountered a parenthesis where there should be none.
+    **/
+    UnexpectedParen;
+    
+    /**
+        The parser encountered an identifier where there should be none.
+    **/
+    UnexpectedIdentifier(ident: String);
+    
+    /**
+        A catch-all error that did not fit any other description.
+    **/
+    Other(message: String);
 }
 
 /**
     The internal result of parsing an expression.
 **/
-private enum ParseResult {
+enum ParseResult {
     Ok(expr: Expression);
-    Err(message: String);
+    Err(error: ParseError);
 }
