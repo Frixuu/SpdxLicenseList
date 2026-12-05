@@ -2,7 +2,10 @@
 package spdx;
 
 /**
-    Information about an exception to a license.
+    Exception is a standardized additional text featured on the SPDX License List.
+
+    It can grant exceptions to license conditions or additional permissions.
+    It is not a stand-alone license.
 **/
 #if !macro
 @:build(spdx._internal.macro.DataBuilder.generateExceptions())

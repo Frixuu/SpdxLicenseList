@@ -2,7 +2,7 @@
 package spdx;
 
 /**
-    Information about a license.
+    License is a standardized license text featured on the SPDX License List.
 **/
 #if !macro
 @:build(spdx._internal.macro.DataBuilder.generateLicenses())

@@ -143,11 +143,11 @@ final class DataBuilder {
         fields.push({
             pos: position,
             name: "getById",
-            access: [
-                Access.APublic,
-                Access.AStatic,
-            ],
-            doc: "Returns the license with the given ID, if one exists.",
+            access: [Access.APublic, Access.AStatic],
+            doc: {
+                "If the SPDX License List has a license with the given ID, " +
+                "returns that license.\n\nNote: This check is case-insensitive.";
+            },
             kind: FFun({
                 params: [],
                 args: [{
@@ -315,11 +315,11 @@ final class DataBuilder {
         fields.push({
             pos: position,
             name: "getById",
-            access: [
-                Access.APublic,
-                Access.AStatic,
-            ],
-            doc: "Returns the exception with the given ID, if one exists.",
+            access: [Access.APublic, Access.AStatic],
+            doc: {
+                "If the SPDX License List has an exception with the given ID, " +
+                "returns that exception.\n\nNote: This check is case-insensitive.";
+            },
             kind: FFun({
                 params: [],
                 args: [{
