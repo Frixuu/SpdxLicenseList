@@ -4,8 +4,8 @@ package spdx._internal;
 import haxe.ds.ReadOnlyArray;
 import spdx.Expression.ExceptionExpr;
 import spdx.Expression.LicenseExpr;
+import spdx._internal.Stringifier.stringifyExpr;
 import spdx._internal.Tokenizer.Token;
-import spdx.expression.Stringifier.stringifyExpr;
 
 using StringTools;
 
