@@ -2,9 +2,9 @@
   "name": "spdx-license-list",
   "description": "References to all the licenses on the SPDX License List.",
   "license": "Public",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "classPath": "src/",
-  "releasenote": "Implemented special identifiers `NONE` and `NOASSERTION`.",
+  "releasenote": "Internal refactor; certain classes are now considered implementation details.",
   "contributors": ["frixuu"],
   "dependencies": {},
   "tags": ["spdx", "license", "macro"]

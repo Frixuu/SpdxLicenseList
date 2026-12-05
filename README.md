@@ -1,6 +1,10 @@
 # SPDX License List for Haxe
 
-This library provides a **partial** view of the [SPDX License List](https://spdx.org/licenses/).
+![Test status](https://img.shields.io/github/actions/workflow/status/Frixuu/SpdxLicenseList/test.yml?branch=trunk&label=test)
+![Lint status](https://img.shields.io/github/actions/workflow/status/Frixuu/SpdxLicenseList/lint.yml?branch=trunk&label=lint)
+[![Coverage](https://img.shields.io/codecov/c/github/Frixuu/SpdxLicenseList/trunk)](https://app.codecov.io/gh/Frixuu/SpdxLicenseList/tree/trunk)
+
+This library provides a partial view of the [SPDX License List](https://spdx.org/licenses/).
 Notably, it aims to include canonical names and short identifiers
 of all of the licenses on the list, but not their full text.
 
