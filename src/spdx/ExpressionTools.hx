@@ -2,7 +2,7 @@
 package spdx;
 
 import haxe.exceptions.ArgumentException;
-import spdx._internal.Parser.parseImpl;
+import spdx._internal.Parser;
 import spdx._internal.Stringifier.stringifyExpr;
 import spdx._internal.Tokenizer.tokenizeExpr;
 
@@ -39,7 +39,7 @@ final class ExpressionTools {
                 return null;
         };
         
-        return switch parseImpl(tokens) {
+        return switch Parser.parse(tokens) {
             case Ok(expr):
                 expr;
             case Err(_):
@@ -67,7 +67,7 @@ final class ExpressionTools {
                 throw new InvalidExpressionException('could not tokenize: ${Std.string(e)}');
         };
         
-        return switch parseImpl(tokens) {
+        return switch Parser.parse(tokens) {
             case Ok(expr):
                 expr;
             case Err(message):
