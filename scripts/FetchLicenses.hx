@@ -9,23 +9,23 @@ import sys.io.File;
 
 function saveJsonToDataFile(url: String, fileName: String): Void {
 
-    trace('Fetching data from $url...');
+    Sys.println('Fetching data from $url...');
     
     var ok = false;
     var json = "";
     while (!ok) {
         json = Http.requestUrl(url);
-        trace('Downloaded data. (length: ${json.length})');
+        Sys.println('Downloaded data. (length: ${json.length})');
         try {
             Json.parse(json);
             ok = true;
         } catch (_e: Any) {
-            trace("Data downloaded, but seems to be corrupted. Retrying...");
+            Sys.println("Data downloaded, but seems to be corrupted. Retrying...");
             Sys.sleep(0.5);
         }
     }
     
-    trace('Saving data to $fileName...');
+    Sys.println('Saving data to $fileName...');
     final dir = Path.join([Sys.getCwd(), "data"]);
     FileSystem.createDirectory(dir);
     File.saveContent(Path.join([dir, fileName]), json);
