@@ -3,7 +3,7 @@ package spdx;
 
 import spdx._internal.Parser;
 import spdx._internal.Stringifier.stringifyExpr;
-import spdx._internal.Tokenizer.tokenizeExpr;
+import spdx._internal.Tokenizer;
 
 /**
     Utilities for dealing with `spdx.Expression`s.
@@ -31,7 +31,7 @@ final class ExpressionTools {
             throw new NullArgumentException("source");
         }
         
-        final tokens = switch tokenizeExpr(source) {
+        final tokens = switch Tokenizer.tokenize(source) {
             case Ok(tokens):
                 tokens;
             case Err(_):
@@ -59,7 +59,7 @@ final class ExpressionTools {
             throw new NullArgumentException("source");
         }
         
-        final tokens = switch tokenizeExpr(source) {
+        final tokens = switch Tokenizer.tokenize(source) {
             case Ok(tokens):
                 tokens;
             case Err(e):

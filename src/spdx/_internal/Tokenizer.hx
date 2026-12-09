@@ -12,7 +12,7 @@ final class Tokenizer {
         @param source The input expression.
         @return The tokenizer result.
     **/
-    public static function tokenizeExpr(source: String): TokenizeResult {
+    public static function tokenize(source: String): TokenizeResult {
     
         final tokens: Array<Token> = [];
         var wasWhitespace: Bool = false;
