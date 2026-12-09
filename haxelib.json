@@ -1,8 +1,9 @@
 {
   "name": "spdx-license-list",
   "description": "References to all the licenses on the SPDX License List.",
+  "url": "https://github.com/Frixuu/SpdxLicenseList",
   "license": "Public",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "classPath": "src/",
   "releasenote": "Internal refactor; certain classes are now considered implementation details.",
   "contributors": ["frixuu"],
