@@ -19,7 +19,7 @@ function saveJsonToDataFile(url: String, fileName: String): Void {
         try {
             Json.parse(json);
             ok = true;
-        } catch (_e: Any) {
+        } catch (e: Any) {
             Sys.println("Data downloaded, but seems to be corrupted. Retrying...");
             Sys.sleep(0.5);
         }
