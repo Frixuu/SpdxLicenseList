@@ -12,8 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         haxe-version:
+          - "4.1.0"
+          - "4.1.5"
           - "4.2.0"
           - "4.2.5"
+          - "4.3.0"
           - "4.3.7"
           - "latest"
     steps:
@@ -29,20 +32,25 @@ jobs:
         uses: actions/checkout@v7
       - name: Install Haxe dependencies
         run: haxelib install tests/runTests.hxml --always --quiet
-      - name: Set library dev directory
-        run: haxelib dev spdx-license-list .
-      - name: Apply additional config (Haxe 5 only)
-        if: "${{ matrix.haxe-version == 'latest' }}"
+      - name: Apply additional utest config (Haxe 5 only)
         run: sed --in-place '1i--define haxe5' runTests.hxml
+        if: "${{ startsWith(matrix.haxe-version, '5.') || matrix.haxe-version == 'latest' }}"
+        shell: bash
+        working-directory: tests
+      - name: Disable haxe-instrument coverage collection (Haxe 4.1.x only)
+        run: sed --in-place 's/^--macro instrument.*$//' runTests.hxml
+        if: "${{ startsWith(matrix.haxe-version, '4.1.') }}"
         shell: bash
         working-directory: tests
       - name: Run test suite
         run: haxe --cwd tests runTests.hxml
       - name: Name coverage stats
-        shell: bash
         run: mv tests/lcov.info tests/lcov-hashlink-${{ matrix.haxe-version }}.info
+        if: "${{ !startsWith(matrix.haxe-version, '4.1.') }}"
+        shell: bash
       - name: Save coverage stats as an artifact
         uses: actions/upload-artifact@v7
+        if: "${{ !startsWith(matrix.haxe-version, '4.1.') }}"
         with:
           name: coverage-hashlink-${{ matrix.haxe-version }}
           path: tests/lcov*.info
