@@ -2,7 +2,7 @@
 package spdx;
 
 import spdx._internal.Parser;
-import spdx._internal.Stringifier.stringifyExpr;
+import spdx._internal.Stringifier;
 import spdx._internal.Tokenizer;
 
 /**
@@ -15,8 +15,13 @@ final class ExpressionTools {
         @param expr The expression to convert.
         @return The string representation of the expression.
     **/
-    public static inline function stringify(expr: Expression): String {
-        return stringifyExpr(expr);
+    public static function stringify(expr: Expression): String {
+    
+        if (expr == null) {
+            throw new NullArgumentException("expr");
+        }
+        
+        return Stringifier.stringifyExpr(expr);
     }
     
     /**

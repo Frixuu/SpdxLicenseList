@@ -6,12 +6,15 @@ import spdx.Expression.And;
 import spdx.Expression.Or;
 import spdx.Expression.Simple;
 import spdx.Expression.With;
+import spdx.ExpressionTools.stringify;
 import spdx.License;
+import spdx.NullArgumentException;
 import utest.Assert;
 import utest.Test;
 
 using spdx.ExpressionTools;
 
+@:nullSafety(Off)
 class ExpressionsStringifyTest extends Test {
 
     public function test__Simple_expressions_are_correctly_stringified() {
@@ -129,5 +132,9 @@ class ExpressionsStringifyTest extends Test {
                 Simple(Listed(License.MIT, false))
             ).stringify()
         );
+    }
+    
+    public function test__Passing_null_as_an_argument_throws_an_exception() {
+        Assert.exception(() -> stringify(null), NullArgumentException);
     }
 }
